@@ -1,0 +1,11 @@
+/*
+ * Pretendard (SIL Open Font License 1.1, 상업·비상업 무료) — https://github.com/orioncactus/pretendard
+ * 저작권 안내: public/fonts/Pretendard-LICENSE.txt
+ * 인터넷이 끊겨도, PNG/PDF로 저장할 때도 같은 글꼴이 나오도록 글꼴 파일을 프로젝트에 넣어 둔다.
+ * 쓰는 굵기만: 400 · 600 · 700 · 800 · 900
+ */
+@font-face { font-family: 'Pretendard'; src: url('./assets/fonts/Pretendard-Regular.woff2') format('woff2'); font-weight: 400; font-display: swap; }
+@font-face { font-family: 'Pretendard'; src: url('./assets/fonts/Pretendard-SemiBold.woff2') format('woff2'); font-weight: 600; font-display: swap; }
+@font-face { font-family: 'Pretendard'; src: url('./assets/fonts/Pretendard-Bold.woff2') format('woff2'); font-weight: 700; font-display: swap; }
+@font-face { font-family: 'Pretendard'; src: url('./assets/fonts/Pretendard-ExtraBold.woff2') format('woff2'); font-weight: 800; font-display: swap; }
+@font-face { font-family: 'Pretendard'; src: url('./assets/fonts/Pretendard-Black.woff2') format('woff2'); font-weight: 900; font-display: swap; }
