@@ -4,6 +4,7 @@ import { VoiceTextInput } from '../../components/VoiceTextInput'
 import type { HelpLevel, Person, QuizItem, QuizSlot } from '../../data/types'
 import { useSettings } from '../../lib/settings'
 import { josa } from '../../lib/josa'
+import { Sparkles } from '../../components/Sparkles'
 import { shuffle } from '../../lib/shuffle'
 import { useDrag } from '../../lib/useDrag'
 import { SHEET_SLOTS, type SheetAnswers } from './types'
@@ -24,6 +25,8 @@ export function FillStep({ person, level, initial, onDone }: Props) {
   const [answers, setAnswers] = useState<SheetAnswers>(initial)
   const [selected, setSelected] = useState<QuizSlot | null>(null)
   const [message, setMessage] = useState('')
+  /** 방금 넣은 칸 (쏙 들어가며 반짝인다) */
+  const [landed, setLanded] = useState<QuizSlot | null>(null)
   const [hints, setHints] = useState<QuizSlot[]>([])
 
   const quizBySlot = useMemo(() => {
@@ -40,6 +43,7 @@ export function FillStep({ person, level, initial, onDone }: Props) {
     if (!q) return
     if (piece === slot) {
       setAnswers((a) => ({ ...a, [slot]: q.pieceText }))
+      setLanded(slot)
       setSelected(null)
       setMessage('')
       say(`잘했어요! ${q.pieceText}`)
@@ -123,11 +127,12 @@ export function FillStep({ person, level, initial, onDone }: Props) {
       <button
         type="button"
         data-slot={slot}
-        className={`blank${filled ? ' filled' : ''}${selected && !filled ? ' ready' : ''}${overSlot === slot && !filled ? ' over' : ''}`}
+        className={`blank${filled ? ' filled' : ''}${landed === slot ? ' landed' : ''}${selected && !filled ? ' ready' : ''}${overSlot === slot && !filled ? ' over' : ''}`}
         onClick={() => tapSlot(slot)}
         aria-label={filled ? filled : `${SHEET_SLOTS.find((s) => s.slot === slot)?.label} 빈칸`}
       >
         {filled ? pieceLabel(slot) : <span className="blank-q">?</span>}
+        {landed === slot && <Sparkles />}
       </button>
     )
   }

@@ -1,4 +1,4 @@
-import type { HelpLevel } from './types'
+import type { GroupId, HelpLevel, Person } from './types'
 
 export const HELP_LEVELS: { id: HelpLevel; emoji: string; label: string; sub: string; color: 'pink' | 'yellow' | 'green' }[] = [
   { id: 'low', emoji: '🧩', label: '많이 도와줘요', sub: '그림 조각을 끌어 넣어요', color: 'pink' },
@@ -23,3 +23,25 @@ export const TOPICS: Topic[] = [
   { id: 'gangneung', emoji: '🌊', label: '강릉의 위인' },
 ]
 
+
+/** 주제 → 인물 묶음 (따라가요 인물 고르기, 찾아봐요 소개서 분야) */
+export const TOPIC_GROUP: Record<string, GroupId> = {
+  defend: 'defend',
+  sport: 'athlete',
+  art: 'artist',
+  music: 'musician',
+  writing: 'writer',
+  invent: 'shine',
+  gangneung: 'gangneung',
+}
+
+/** 따라가요에서만: 묶음을 고르지 않은 인물도 고를 수 있게 */
+const OTHER: Topic = { id: 'other', emoji: '⭐', label: '그 밖의 인물' }
+
+export function peopleOfTopic(people: Person[], topic: Topic): Person[] {
+  if (topic.id === OTHER.id) return people.filter((p) => p.groups.length === 0)
+  return people.filter((p) => p.groups.includes(TOPIC_GROUP[topic.id]))
+}
+
+/** 보이는 인물이 있는 주제만 */
+export const topicsWithPeople = (people: Person[]): Topic[] => [...TOPICS, OTHER].filter((t) => peopleOfTopic(people, t).length > 0)

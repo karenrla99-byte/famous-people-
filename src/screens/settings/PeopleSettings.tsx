@@ -31,11 +31,11 @@ export function PeopleSettings({ photos, onEdit, onPhotos }: Props) {
   }
 
   const reset = async (p: Person) => {
-    if (!window.confirm(`${p.name}${josa(p.name, '을', '를')} 처음 들어 있던 내용으로 되돌릴까요? 고친 내용은 지워져요.`)) return
+    if (!window.confirm(`${p.name}${josa(p.name, '을', '를')} 처음 들어 있던 내용으로 되돌릴까요? 고친 내용과 이야기 장면 그림은 지워져요.`)) return
     await removePerson(p.id)
   }
   const remove = async (p: Person) => {
-    if (!window.confirm(`${p.name}${josa(p.name, '을', '를')} 지울까요? 이 인물의 대표 그림과 사진 보관함 사진도 함께 지워져요. (이미 만든 소개서는 남아요)`)) return
+    if (!window.confirm(`${p.name}${josa(p.name, '을', '를')} 지울까요? 이 인물의 대표 그림, 이야기 장면 그림, 사진 보관함 사진도 함께 지워져요. (이미 만든 소개서는 남아요)`)) return
     await removePerson(p.id)
     setVisible([p.id], true)
   }

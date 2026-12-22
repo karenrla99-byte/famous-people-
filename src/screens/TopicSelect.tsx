@@ -7,21 +7,24 @@ const ART: Record<string, ArtName> = {
 }
 
 interface Props {
+  title: string
+  topics?: Topic[]
   onPick: (topic: Topic) => void
   onBack: () => void
 }
 
-export function TopicSelect({ onPick, onBack }: Props) {
+export function TopicSelect({ title, topics = TOPICS, onPick, onBack }: Props) {
   return (
     <div className="screen">
       <BackButton onClick={onBack} />
-      <ScreenTitle speech={`어떤 사람을 찾아볼까요? ${TOPICS.map((t) => t.label).join(", ")}.`}>어떤 사람을 찾아볼까요?</ScreenTitle>
+      <ScreenTitle speech={`${title} ${topics.map((t) => t.label).join(', ')}.`}>{title}</ScreenTitle>
+      {topics.length === 0 && <p className="empty">보이는 인물이 없어요. 선생님께 말해요.</p>}
       <div className="btn-grid">
-        {TOPICS.map((t, i) => (
+        {topics.map((t) => (
           <BigButton
             key={t.id}
             label={t.label}
-            icon={<ArtTile name={ART[t.id] ?? 'shine'} tint={TINTS[i % TINTS.length]} size={120} />}
+            icon={<ArtTile name={ART[t.id] ?? 'shine'} tint={TINTS[Math.max(0, TOPICS.indexOf(t)) % TINTS.length]} size={120} />}
             noSpeak
             onClick={() => onPick(t)}
           />

@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { BackButton } from '../../components/common'
 import { GROUPS } from '../../data/people'
 import type { GroupId, Person } from '../../data/types'
@@ -15,6 +15,8 @@ import {
   type PersonForm,
   type QuizForm,
 } from '../../lib/personForm'
+import { shrinkImage } from '../../lib/photos'
+import { getScenes, saveScenes } from '../../lib/scenes'
 import { canSpeak, speak, stopSpeaking } from '../../lib/speech'
 
 const EMOJIS = ['⭐', '⚓', '👑', '📜', '🛡️', '🇰🇷', '✍️', '📚', '🎨', '🎵', '🎹', '🎻', '🎤', '⚽', '⛸️', '🏊', '⛷️', '🏅', '🔬', '🌸']
@@ -29,6 +31,82 @@ function Field({ label, need, note, children }: { label: string; need?: boolean;
       {children}
       {note && <span className="set-note">{note}</span>}
     </label>
+  )
+}
+
+/** 문장 하나 + 장면 그림 */
+function SceneRow({ n, text, image, onText, onPasteLines, onImage, onRemove }: {
+  n: number
+  text: string
+  image: Blob | null
+  onText: (v: string) => void
+  onPasteLines: (rows: string[]) => void
+  onImage: (b: Blob | null) => void
+  onRemove?: () => void
+}) {
+  const file = useRef<HTMLInputElement>(null)
+  const [url, setUrl] = useState('')
+  const [bad, setBad] = useState(false)
+  useEffect(() => {
+    if (!image) {
+      setUrl('')
+      return
+    }
+    const u = URL.createObjectURL(image)
+    setUrl(u)
+    return () => URL.revokeObjectURL(u)
+  }, [image])
+  const pick = async (f?: File) => {
+    if (!f) return
+    try {
+      onImage(await shrinkImage(f))
+      setBad(false)
+    } catch {
+      setBad(true)
+    }
+  }
+  return (
+    <li className="scene-row">
+      <span className="scene-num">{n}</span>
+      {url && <img className="scene-thumb" src={url} alt={`${n}번 문장 장면 그림`} />}
+      <input
+        className="text-input"
+        value={text}
+        onChange={(e) => onText(e.target.value)}
+        onPaste={(e) => {
+          const rows = e.clipboardData.getData('text').split(/\r?\n/).map((x) => x.trim()).filter(Boolean)
+          if (rows.length < 2) return
+          e.preventDefault()
+          onPasteLines(rows)
+        }}
+        aria-label={`쉬운 글 ${n}번 문장`}
+      />
+      <button type="button" className="small-btn" onClick={() => file.current?.click()}>
+        {image ? '그림 바꾸기' : '그림 올리기'}
+      </button>
+      {image && (
+        <button type="button" className="small-btn" onClick={() => onImage(null)}>
+          그림 빼기
+        </button>
+      )}
+      {onRemove && (
+        <button type="button" className="small-btn danger" onClick={onRemove} aria-label={`${n}번 문장 지우기`}>
+          지우기
+        </button>
+      )}
+      {bad && <span className="warn">그림을 열 수 없어요. 다른 파일을 골라 주세요.</span>}
+      <input
+        ref={file}
+        type="file"
+        accept="image/png,image/jpeg,image/webp"
+        hidden
+        data-testid={`scene-upload-${n}`}
+        onChange={(e) => {
+          void pick(e.target.files?.[0])
+          e.target.value = ''
+        }}
+      />
+    </li>
   )
 }
 
@@ -48,16 +126,35 @@ export function PersonEditor({ person, newId, onSaved, onCancel }: Props) {
   const [tried, setTried] = useState(false)
   const [msg, setMsg] = useState('')
   const [saving, setSaving] = useState(false)
+  /** 문장마다 장면 그림 (story 의 줄 순서와 같다) */
+  const [scenes, setScenes] = useState<(Blob | null)[]>([])
+  const [scenesDirty, setScenesDirty] = useState(false)
+  useEffect(() => {
+    let alive = true
+    void getScenes(initial.id).then((s) => alive && setScenes(s))
+    return () => {
+      alive = false
+    }
+  }, [initial.id])
   const errRef = useRef<HTMLDivElement>(null)
 
   const errs = validate(f)
   const warns = warnings(f)
-  const dirty = JSON.stringify(f) !== JSON.stringify(initial)
+  const formDirty = JSON.stringify(f) !== JSON.stringify(initial)
+  const dirty = formDirty || scenesDirty
   const storyCount = f.story.split('\n').filter((x) => x.trim()).length
 
   const set = <K extends keyof PersonForm>(k: K, v: PersonForm[K]) => setF((x) => ({ ...x, [k]: v }))
   const setQ = (i: number, patch: Partial<QuizForm>) =>
     setF((x) => ({ ...x, quiz: x.quiz.map((q, j) => (j === i ? { ...q, ...patch } : q)) }))
+  const storyRows = f.story.split('\n')
+  /** 문장과 그림을 함께 바꾼다 (줄이 늘거나 줄어도 그림이 제 문장에 붙어 있게) */
+  const editStory = (fn: (rows: { text: string; image: Blob | null }[]) => { text: string; image: Blob | null }[]) => {
+    const rows = fn(storyRows.map((text, i) => ({ text, image: scenes[i] ?? null })))
+    set('story', rows.map((r) => r.text).join('\n'))
+    setScenes(rows.map((r) => r.image))
+    if (rows.some((r) => r.image) || scenes.some(Boolean)) setScenesDirty(true)
+  }
   const toggleGroup = (g: GroupId) => set('groups', f.groups.includes(g) ? f.groups.filter((x) => x !== g) : [...f.groups, g])
 
   const cancel = () => {
@@ -76,7 +173,10 @@ export function PersonEditor({ person, newId, onSaved, onCancel }: Props) {
     setSaving(true)
     try {
       const p = fromForm(f)
-      await savePerson(p)
+      // 빈 문장은 저장할 때 빠지므로 그림도 같이 뺀다
+      if (scenesDirty) await saveScenes(p.id, storyRows.flatMap((t, i) => (t.trim() ? [scenes[i] ?? null] : [])))
+      // 그림만 바꿨으면 앱에 들어 있는 인물을 '고친 인물'로 만들지 않는다
+      if (formDirty || !person) await savePerson(p)
       onSaved(p)
     } catch {
       setMsg('저장하지 못했어요. 브라우저 저장 공간을 확인해 주세요.')
@@ -122,7 +222,7 @@ export function PersonEditor({ person, newId, onSaved, onCancel }: Props) {
           <Field label="직업" need>
             <input className="text-input" value={f.job} onChange={(e) => set('job', e.target.value)} />
           </Field>
-          <Field label="한 줄 소개 (인물 고르기 카드에 보여요)" need>
+          <Field label="한 줄 소개 (첫 문제의 힌트로 써요)" need>
             <input className="text-input" value={f.oneLine} onChange={(e) => set('oneLine', e.target.value)} placeholder="예: 나라를 위해 만세를 부른 학생이에요." />
           </Field>
         </div>
@@ -140,9 +240,30 @@ export function PersonEditor({ person, newId, onSaved, onCancel }: Props) {
 
       <section>
         <h2>2. 쉬운 글 (4~6문장)</h2>
-        <Field label="한 줄에 한 문장씩 적어요" need note={`지금 ${storyCount}문장`}>
-          <textarea className="text-area" rows={7} value={f.story} onChange={(e) => set('story', e.target.value)} />
-        </Field>
+        <p className="set-note">
+          한 칸에 한 문장씩 적어요. 학생 화면에서는 그림책처럼 한 장에 한 문장씩 나와요. 문장마다 직접 그린 장면 그림을 올리면 그
+          그림이 크게 나오고, 없으면 앱에 있는 그림이 나와요. 실제 인물 사진은 쓰지 않아요. 지금 {storyCount}문장
+        </p>
+        <ol className="scene-rows">
+          {storyRows.map((text, i) => (
+            <SceneRow
+              key={i}
+              n={i + 1}
+              text={text}
+              image={scenes[i] ?? null}
+              onText={(v) => editStory((r) => r.map((x, j) => (j === i ? { ...x, text: v } : x)))}
+              onPasteLines={(ls) => editStory((r) => r.flatMap((x, j) => (j !== i ? [x] : [...(x.text.trim() ? [x] : []), ...ls.map((t) => ({ text: t, image: null }))])))}
+              onImage={(b) => {
+                editStory((r) => r.map((x, j) => (j === i ? { ...x, image: b } : x)))
+                setScenesDirty(true)
+              }}
+              onRemove={storyRows.length > 1 ? () => editStory((r) => r.filter((_, j) => j !== i)) : undefined}
+            />
+          ))}
+        </ol>
+        <button type="button" className="small-btn" onClick={() => editStory((r) => [...r, { text: '', image: null }])}>
+          ＋ 문장 넣기
+        </button>
         {canSpeak() && storyCount > 0 && (
           <button type="button" className="small-btn" onClick={() => speak(f.story.split('\n').join(' '))}>
             들어 보기

@@ -2,9 +2,9 @@ import { useMemo, useState } from 'react'
 import type { ArtName } from '../../components/Art'
 import { BackButton, Progress } from '../../components/common'
 import { Icon } from '../../components/Icon'
-import type { Topic } from '../../data/levels'
+import { TOPIC_GROUP, type Topic } from '../../data/levels'
 import { ERAS, PLACES, TOPIC_WORDS, type EraId, type PlaceId } from '../../data/searchWords'
-import type { GroupId, HelpLevel, Person } from '../../data/types'
+import type { HelpLevel, Person } from '../../data/types'
 import { useArtwork } from '../../lib/artwork'
 import { usePeople } from '../../lib/people'
 import { useSettings } from '../../lib/settings'
@@ -56,17 +56,6 @@ const PHASES: { label: string; steps: Step[] }[] = [
   { label: '확인·쓰기', steps: ['photo', 'verify', 'source', 'write', 'self'] },
   { label: '꾸미기', steps: ['decorate', 'maker', 'done'] },
 ]
-
-/** 주제 → 소개서 분야 */
-const TOPIC_GROUP: Record<string, GroupId> = {
-  defend: 'defend',
-  sport: 'athlete',
-  art: 'artist',
-  music: 'musician',
-  writing: 'writer',
-  invent: 'shine',
-  gangneung: 'gangneung',
-}
 
 /** 대표 그림을 찾을 인물이 없을 때 */
 const NO_PERSON = { id: '__none__', name: '' } as Person

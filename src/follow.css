@@ -23,17 +23,6 @@
 .btn-pair { display: flex; flex-wrap: wrap; gap: 16px; justify-content: center; }
 .step-note { margin: -8px 0 0; font-size: 1.2rem; color: var(--muted); text-align: center; }
 
-/* 이야기 */
-.story { list-style: none; margin: 0; padding: 0; width: 100%; max-width: 900px; display: flex; flex-direction: column; gap: 12px; }
-.story li {
-  display: flex; align-items: center; gap: 16px; padding: 14px 18px;
-  background: var(--card); border: 3px solid var(--line); border-radius: 20px;
-}
-.story-num {
-  flex: 0 0 48px; height: 48px; border-radius: 50%; background: var(--c-yellow);
-  display: flex; align-items: center; justify-content: center; font-weight: 800;
-}
-.story-text { flex: 1; font-size: 1.6rem; font-weight: 600; }
 
 /* 문제 */
 .piece-progress { display: flex; gap: 10px; }
@@ -176,7 +165,6 @@
   .sheet-label { flex-basis: 100%; }
   .photo-grid { grid-template-columns: repeat(2, 1fr); }
   .preview { flex-direction: column; aspect-ratio: auto; }
-  .story-text { font-size: 1.3rem; }
 }
 
 /* 퍼즐 */

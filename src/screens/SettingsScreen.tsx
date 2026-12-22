@@ -174,6 +174,17 @@ export function SettingsScreen({ onBack }: { onBack: () => void }) {
             onChange={(v) => update({ highContrast: v === 'on' })}
           />
         </Row>
+        <Row label="움직임 줄이기">
+          <Seg
+            value={settings.reduceMotion ? 'on' : 'off'}
+            options={[
+              ['off', '끄기'],
+              ['on', '켜기'],
+            ]}
+            onChange={(v) => update({ reduceMotion: v === 'on' })}
+          />
+          <span className="set-note">기기에서 움직임 줄이기를 켜 두었으면 여기가 '끄기'여도 자동으로 줄여요.</span>
+        </Row>
         <Row label="조작 위치">
           <Seg<ControlPosition>
             value={settings.controlPosition}

@@ -9,9 +9,10 @@
 npm install
 npm run dev      # 개발 서버
 npm run build    # dist/ 에 정적 파일
+npm run preview:html  # preview/ 에 파일 하나로 열리는 미리보기
 ```
 
-Vercel 배포: 프로젝트 Root Directory를 `famous-people` 로 지정 (Vite 자동 인식).
+Vercel 배포: 이 저장소를 그대로 연결 (Root Directory는 비워 둠, Vite 자동 인식).
 
 ## 진행 상황 (handoff §9 만들 순서)
 
@@ -24,6 +25,7 @@ Vercel 배포: 프로젝트 Root Directory를 `famous-people` 로 지정 (Vite �
 - [x] 7. 수준 2 '찾아봐요' 앞부분: ~한 사람 → 좁히기(옛날·요즘·우리나라) → 검색어 만들기(낱말 카드 → 블록, 하·중·상) → 🔴🟡🟢 신호등 점검 → 이름 알면 검색어 2 → 연습 검색(한국어 위키백과 글·위키미디어 공용 사진, 작성자·이용 조건 표시, 좋은/조심할 결과 비교) → 내가 찾은 것, [🙋 도와주세요]
 - [x] 8. 수준 2: 진짜 검색·사진 가져오기·확인 질문·출처 쓰기·점검표·뒷장 정리 면
 - [x] 9. 인물 6명 데이터(이순신·세종대왕·유관순·김구·손흥민·김연아, 사실은 모두 `TODO: 확인 필요`), 설정의 🧪 기기 점검(읽어 주기 목소리·저장 유지·양면 인쇄 시험 쪽과 뒷장 방향 기억·전자칠판 끌기/탭-탭·화면) — 실제 기기 시험 순서는 [`docs/device-test.md`](docs/device-test.md)
+- [x] 10. 기획서 '이번에 바꿀 것' 4가지: 누를 때 움직임(+움직임 줄이기 설정), 이야기 그림책(한 장에 한 문장, 밀어 넘기기, 문장마다 장면 그림 올리기, 문제에서 다시 보기), 따라가요 주제 → 인물 카드, 검색어 낱말 보기판·본보기·고친 검색어로 바꾸기
 
 ## 디자인
 
@@ -36,6 +38,7 @@ Vercel 배포: 프로젝트 Root Directory를 `famous-people` 로 지정 (Vite �
 
 - `src/data/` 인물 데이터(`people.ts`, 처음 6명 — 사실은 `TODO: 확인 필요`), 도움 단계·주제(`levels.ts`), 타입
 - `src/lib/` localStorage(try/catch), 설정 컨텍스트, 한국어 읽어 주기
+- `src/motion.css`·`src/lib/motion.ts` 누를 때 움직임, `src/story.css` 그림책·낱말 보기판
 - `src/components/` 큰 버튼·읽어 주기 버튼·저작권 푸터·전체화면·PIN 패드
 - `src/screens/` 화면들
 

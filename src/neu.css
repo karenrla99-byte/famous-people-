@@ -27,14 +27,14 @@
   & [aria-hidden]:empty:not(.light-dot):not(.initial) { display: none; }
 
   /* ---- 튀어나온 것: 누르는 것 ---- */
-  & :is(.corner-btn, .big-btn, .person-card, .chip, .small-btn, .sub-btn, .back-btn, .speak-btn, .choice, .word-card,
+  & :is(.corner-btn, .big-btn, .chip, .small-btn, .sub-btn, .back-btn, .speak-btn, .choice, .word-card,
         .great-choice, .deco-btn, .sticker-btn, .out-btn, .out-toggle, .mark-btn, .get-option, .photo-card, .commons-card,
         .help-call-btn, .mic-btn, .hint-btn, .peek-btn, .pin-grid button, .piece, .query-x, .swatch) {
     background: var(--card); border: none; box-shadow: var(--raise-sm); color: var(--fg);
     transition: box-shadow 0.15s, transform 0.1s, color 0.15s;
   }
-  & :is(.big-btn, .person-card) { box-shadow: var(--raise); border-radius: 30px; }
-  & :is(.corner-btn, .big-btn, .person-card, .chip, .small-btn, .sub-btn, .back-btn, .speak-btn, .choice, .word-card,
+  & :is(.big-btn,) { box-shadow: var(--raise); border-radius: 30px; }
+  & :is(.corner-btn, .big-btn, .chip, .small-btn, .sub-btn, .back-btn, .speak-btn, .choice, .word-card,
         .great-choice, .deco-btn, .sticker-btn, .out-btn, .out-toggle, .mark-btn, .get-option, .help-call-btn, .mic-btn,
         .pin-grid button, .piece):active {
     box-shadow: var(--inset-sm); transform: none;
@@ -58,7 +58,7 @@
   & .corner-label { font-size: 0.75rem; }
   & .back-btn { display: inline-flex; align-items: center; gap: 6px; border-radius: 20px; font-weight: 700; min-width: 120px; justify-content: center; }
   & .speak-btn { width: 52px; height: 52px; min-width: 52px; min-height: 52px; display: inline-flex; align-items: center; justify-content: center; color: var(--p-sky); }
-  & :is(.big-btn-wrap, .person-card-wrap) > .speak-btn { width: 44px; height: 44px; min-width: 44px; min-height: 44px; top: 12px; right: 12px; box-shadow: var(--raise-sm); }
+  & :is(.big-btn-wrap) > .speak-btn { width: 44px; height: 44px; min-width: 44px; min-height: 44px; top: 12px; right: 12px; box-shadow: var(--raise-sm); }
   & .icon { flex: none; }
 
   /* 다음 단추: 남색으로 볼록 */
@@ -72,7 +72,7 @@
 
   /* ---- 판: 내용을 담는 것 ---- */
   & :is(.result-card, .verify-item, .source-card, .self-row, .confirm-card, .deco-panel, .out-group, .lesson-card, .found-box,
-        .signal-box, .write-source, .real-rules, .got-piece, .story, .settings section, .modal, .tray, .promise-box,
+        .signal-box, .write-source, .real-rules, .got-piece, .settings section, .modal, .tray, .promise-box,
         .plib-card, .gallery-card, .people-row, .art-row, .resume-modal, .help-call, .pin-modal, .article-modal) {
     background: var(--card); border: none; box-shadow: var(--raise); border-radius: 28px;
   }
@@ -106,8 +106,6 @@
   /* 사진·그림은 판 안에 */
   & :is(.photo-card, .commons-card) { padding: 8px; border-radius: 22px; }
   & :is(.photo-card, .commons-card) img { border-radius: 16px; }
-  & .person-card { min-height: 230px; gap: 10px; }
-  & .person-name { font-weight: 700; }
   & .dc-ball { background: var(--bg); box-shadow: var(--raise); }
   & .dc-goal { border: none; box-shadow: var(--inset); }
   & .dc-goal.on { background: var(--bg); color: var(--p-navy); box-shadow: var(--inset), inset 0 0 0 3px var(--p-lime); }
@@ -193,17 +191,11 @@
 .home .btn-row .big-btn-wrap { flex: 1 1 300px; max-width: 380px; }
 @media (max-width: 700px) { .home-hero { flex-direction: column-reverse; gap: 8px; } .home-hero-text { align-items: center; } }
 
-/* 인물 카드 */
-.person-card .art-tile { width: 100%; padding: 14px 0; }
-:root:not([data-contrast='high']) .person-card { padding: 14px 14px 22px; min-height: 0; justify-content: flex-start; }
-.person-card .person-name { font-size: 1.6rem; font-weight: 800; color: var(--p-navy); }
-.person-card .person-line { color: var(--muted); }
-.card-grid { grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 24px; }
-.btn-grid { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 24px; }
+.btn-grid { grid-template-columns: repeat(auto-fit, minmax(220px, 268px)); justify-content: center; gap: 24px; }
 .btn-grid .big-btn-wrap.with-art .big-btn-label { font-size: 1.3rem; }
 
-/* 이야기·문제 머리 */
-.story-head, .q-head { display: flex; align-items: center; justify-content: center; gap: 20px; flex-wrap: wrap; }
+/* 문제 머리 */
+.q-head { display: flex; align-items: center; justify-content: center; gap: 20px; flex-wrap: wrap; }
 .q-head .art-tile { padding: 6px; }
 .choice { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; }
 .choice .choice-art { padding: 6px 18px; }
@@ -212,11 +204,7 @@
 .progress-label .art { width: 34px; height: 34px; }
 
 body { word-break: keep-all; overflow-wrap: anywhere; }
-.story li { align-items: center; }
-.story-art { padding: 4px; border-radius: 18px; }
 .home .big-btn-wrap.with-art .art-tile { padding: 4px 0; }
 .home .big-btn-wrap.with-art .art-tile .art { width: 120px; height: 120px; }
 .home .big-btn-wrap.wide .art-tile .art { width: 76px; height: 76px; }
-.person-card .art-tile { padding: 6px 0; }
-.person-card .art-tile .art { width: 112px; height: 112px; }
 .home-hero-art { transform: scale(.85); }

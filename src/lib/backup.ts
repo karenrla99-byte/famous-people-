@@ -1,5 +1,5 @@
 /**
- * 백업 파일(.zip): 설정(localStorage) + IndexedDB 전체(대표 그림, 사진 보관함, 완성 소개서, 임시 저장, 추가·수정한 인물)
+ * 백업 파일(.zip): 설정(localStorage) + IndexedDB 전체(대표 그림, 사진 보관함, 완성 소개서, 임시 저장, 추가·수정한 인물, 이야기 장면 그림)
  *
  * zip 안 구조
  *   backup.json   { app, version, createdAt, settings, stores: { [store]: { [key]: value } } }
@@ -9,6 +9,7 @@ import { idbGet, idbKeys, idbPut, STORES, type StoreName } from './db'
 import { loadJSON, saveJSON } from './storage'
 import { notifyPeopleChanged } from './people'
 import { notifyPhotosChanged } from './photos'
+import { notifyScenesChanged } from './scenes'
 
 const APP = 'bitnaneun'
 const VERSION = 1
@@ -106,6 +107,7 @@ export async function importBackup(file: Blob, opts: { settings: boolean }): Pro
   }
   notifyPeopleChanged()
   notifyPhotosChanged()
+  notifyScenesChanged()
   if (opts.settings && data.settings && typeof data.settings === 'object') {
     saveJSON('settings', data.settings)
     summary.settings = true

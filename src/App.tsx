@@ -1,8 +1,10 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Footer, FullscreenButton } from './components/common'
 import { Icon } from './components/Icon'
 import { SettingsGate } from './components/SettingsGate'
 import type { HelpLevel, Person } from './data/types'
+import { installPressMotion, motionReduced, PICK_MS } from './lib/motion'
+import { useVisiblePeople } from './lib/people'
 import { stopSpeaking } from './lib/speech'
 import { requestPersistentStorage } from './lib/storage'
 import { SearchFlow } from './screens/search/SearchFlow'
@@ -13,14 +15,14 @@ import { Home, type Mode } from './screens/Home'
 import { PersonSelect } from './screens/PersonSelect'
 import { SettingsScreen } from './screens/SettingsScreen'
 import { TopicSelect } from './screens/TopicSelect'
-import type { Topic } from './data/levels'
+import { topicsWithPeople, type Topic } from './data/levels'
 
 type Route =
   | { name: 'home' }
   | { name: 'help'; mode: Mode }
-  | { name: 'people'; level: HelpLevel }
-  | { name: 'topics'; level: HelpLevel }
-  | { name: 'follow'; level: HelpLevel; person: Person }
+  | { name: 'topics'; mode: Mode; level: HelpLevel }
+  | { name: 'people'; level: HelpLevel; topic: Topic }
+  | { name: 'follow'; level: HelpLevel; topic: Topic; person: Person }
   | { name: 'search'; level: HelpLevel; topic: Topic }
   | { name: 'copyright' }
   | { name: 'settings' }
@@ -28,44 +30,59 @@ type Route =
 export default function App() {
   const [route, setRoute] = useState<Route>({ name: 'home' })
   const [gateOpen, setGateOpen] = useState(false)
+  const visiblePeople = useVisiblePeople()
+  const pickTimer = useRef<number | undefined>(undefined)
 
   useEffect(() => {
     void requestPersistentStorage()
   }, [])
 
+  useEffect(() => installPressMotion(), [])
+
   const go = (r: Route) => {
+    window.clearTimeout(pickTimer.current)
     stopSpeaking()
     setRoute(r)
     window.scrollTo(0, 0)
+  }
+  /** 카드를 골랐을 때: 그림이 튀는 것을 잠깐 보여 주고 넘어간다 */
+  const pick = (r: Route) => {
+    if (motionReduced()) return go(r)
+    window.clearTimeout(pickTimer.current)
+    pickTimer.current = window.setTimeout(() => go(r), PICK_MS)
   }
   const home = () => go({ name: 'home' })
 
   let screen
   switch (route.name) {
     case 'home':
-      screen = <Home onPick={(mode) => go({ name: 'help', mode })} onCopyright={() => go({ name: 'copyright' })} />
+      screen = <Home onPick={(mode) => pick({ name: 'help', mode })} onCopyright={() => pick({ name: 'copyright' })} />
       break
     case 'help':
       screen = (
         <HelpLevelSelect
           onBack={home}
-          onPick={(level) => go(route.mode === 'follow' ? { name: 'people', level } : { name: 'topics', level })}
+          onPick={(level) => pick({ name: 'topics', mode: route.mode, level })}
         />
       )
       break
     case 'people':
       screen = (
         <PersonSelect
-          onBack={() => go({ name: 'help', mode: 'follow' })}
-          onPick={(person) => go({ name: 'follow', level: route.level, person })}
+          topic={route.topic}
+          onBack={() => go({ name: 'topics', mode: 'follow', level: route.level })}
+          onPick={(person) => pick({ ...route, name: 'follow', person })}
         />
       )
       break
     case 'topics':
       screen = (
         <TopicSelect
-          onBack={() => go({ name: 'help', mode: 'search' })}
-          onPick={(topic) => go({ name: 'search', level: route.level, topic })}
+          key={route.mode}
+          title={route.mode === 'follow' ? '어떤 사람을 알아볼까요?' : '어떤 사람을 찾아볼까요?'}
+          topics={route.mode === 'follow' ? topicsWithPeople(visiblePeople) : undefined}
+          onBack={() => go({ name: 'help', mode: route.mode })}
+          onPick={(topic) => pick({ name: route.mode === 'follow' ? 'people' : 'search', level: route.level, topic })}
         />
       )
       break
@@ -75,7 +92,7 @@ export default function App() {
           key={route.person.id}
           person={route.person}
           level={route.level}
-          onExit={() => go({ name: 'people', level: route.level })}
+          onExit={() => go({ name: 'people', level: route.level, topic: route.topic })}
           onHome={home}
         />
       )
@@ -86,7 +103,7 @@ export default function App() {
           key={route.topic.id}
           topic={route.topic}
           level={route.level}
-          onExit={() => go({ name: 'topics', level: route.level })}
+          onExit={() => go({ name: 'topics', mode: 'search', level: route.level })}
           onHome={home}
         />
       )

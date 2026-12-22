@@ -8,6 +8,8 @@ import type { Person } from '../data/types'
 import { deleteArtwork } from './artwork'
 import { idbDelete, idbGet, idbKeys, idbPut } from './db'
 import { deletePhotosOf } from './photos'
+import { deleteScenes } from './scenes'
+import { useSettings } from './settings'
 
 export interface PersonRecord {
   person: Person
@@ -60,9 +62,10 @@ export async function savePerson(person: Person): Promise<void> {
   notifyPeopleChanged()
 }
 
-/** 앱 인물: 고친 것만 지우고 원래대로 / 추가한 인물: 대표 그림·사진 보관함까지 지움 */
+/** 앱 인물: 고친 것과 장면 그림(고친 문장에 맞춘 것)을 지우고 원래대로 / 추가한 인물: 대표 그림·사진 보관함까지 지움 */
 export async function removePerson(id: string): Promise<void> {
   await idbDelete('people', id)
+  await deleteScenes(id).catch(() => undefined)
   if (!BUILTIN_IDS.has(id)) {
     await deleteArtwork(id).catch(() => undefined)
     await deletePhotosOf(id).catch(() => undefined)
@@ -111,4 +114,11 @@ export function PeopleProvider({ children }: { children: ReactNode }) {
 
 export function usePeople(): Ctx {
   return useContext(PeopleContext)
+}
+
+/** 학생 화면에 보이는 인물 (설정에서 숨긴 인물 빼기) */
+export function useVisiblePeople(): Person[] {
+  const { people } = usePeople()
+  const { settings } = useSettings()
+  return people.filter((p) => !settings.hiddenPeople.includes(p.id))
 }

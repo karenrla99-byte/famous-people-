@@ -1,9 +1,9 @@
 /** 작은 IndexedDB 도우미 (의존성 없음) */
 
 const DB_NAME = 'bitnaneun'
-const DB_VERSION = 2
-/** artworks: 대표 그림 / photos: 사진 보관함 / sheets: 완성 소개서 / drafts: 임시 저장 / people: 선생님이 추가·수정한 인물 */
-export const STORES = ['artworks', 'photos', 'sheets', 'drafts', 'people'] as const
+const DB_VERSION = 3
+/** artworks: 대표 그림 / photos: 사진 보관함 / sheets: 완성 소개서 / drafts: 임시 저장 / people: 선생님이 추가·수정한 인물 / scenes: 이야기 장면 그림 */
+export const STORES = ['artworks', 'photos', 'sheets', 'drafts', 'people', 'scenes'] as const
 export type StoreName = (typeof STORES)[number]
 
 let dbPromise: Promise<IDBDatabase> | null = null

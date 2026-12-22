@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
+import { createContext, useCallback, useContext, useLayoutEffect, useMemo, useState, type ReactNode } from 'react'
 import type { HelpLevel } from '../data/types'
 import { loadJSON, saveJSON } from './storage'
 import { speak } from './speech'
@@ -15,6 +15,8 @@ export interface Settings {
   fontScale: FontScale
   highContrast: boolean
   controlPosition: ControlPosition
+  /** 움직임 줄이기 (기기에서 켜 두었으면 이 값과 상관없이 줄인다) */
+  reduceMotion: boolean
   /** 진짜 검색(구글·네이버 링크) — 기본 끔 */
   realSearch: boolean
   /** 구글 검색에 세이프서치(safe=active) 붙이기 */
@@ -35,6 +37,7 @@ const DEFAULTS: Settings = {
   fontScale: 'normal',
   highContrast: false,
   controlPosition: 'default',
+  reduceMotion: false,
   realSearch: false,
   safeSearch: true,
   printFlip: false,
@@ -55,13 +58,24 @@ const SettingsContext = createContext<Ctx | null>(null)
 export function SettingsProvider({ children }: { children: ReactNode }) {
   const [settings, setSettings] = useState<Settings>(() => ({ ...DEFAULTS, ...loadJSON<Partial<Settings>>('settings', {}) }))
 
-  useEffect(() => {
+  // 첫 화면이 그려지기 전에 정해 두어야 움직임·글자 크기가 바로 맞는다
+  useLayoutEffect(() => {
     saveJSON('settings', settings)
     const root = document.documentElement
     root.dataset.font = settings.fontScale
     root.dataset.contrast = settings.highContrast ? 'high' : 'normal'
     root.dataset.controls = settings.controlPosition
   }, [settings])
+
+  useLayoutEffect(() => {
+    const device = window.matchMedia('(prefers-reduced-motion: reduce)')
+    const apply = () => {
+      document.documentElement.dataset.motion = settings.reduceMotion || device.matches ? 'reduced' : 'normal'
+    }
+    apply()
+    device.addEventListener('change', apply)
+    return () => device.removeEventListener('change', apply)
+  }, [settings.reduceMotion])
 
   const update = useCallback((patch: Partial<Settings>) => setSettings((s) => ({ ...s, ...patch })), [])
   const say = useCallback(

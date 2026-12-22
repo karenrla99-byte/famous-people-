@@ -4,6 +4,7 @@ import type { HelpLevel, Person } from '../../data/types'
 import type { ResolvedArtwork } from '../../lib/artwork'
 import { buildPuzzle, PW, type PuzzlePiece, type PuzzleSet } from '../../lib/puzzle'
 import { useSettings } from '../../lib/settings'
+import { Sparkles } from '../../components/Sparkles'
 import { shuffle } from '../../lib/shuffle'
 import { useDrag } from '../../lib/useDrag'
 
@@ -150,6 +151,15 @@ export function PuzzleStep({ person, level, artwork, onDone }: Props) {
                   draggable={false}
                   style={{ left: p.x * scale, top: p.y * scale, width: p.w * scale, height: p.h * scale }}
                 />
+              )
+            })}
+          {!done &&
+            placed.slice(-1).map((id) => {
+              const p = pieceById(id)!
+              return (
+                <span key={id} className="puzzle-spark" style={{ left: p.x * scale, top: p.y * scale, width: p.w * scale, height: p.h * scale }}>
+                  <Sparkles />
+                </span>
               )
             })}
           {done && set && <img className="puzzle-full" src={set.full} alt={artwork.caption} />}

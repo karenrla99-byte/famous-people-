@@ -1,10 +1,14 @@
-import { useMemo, useState } from 'react'
+import { useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { Art, ArtTile, personArt } from '../../components/Art'
 import { usePeople } from '../../lib/people'
 import { ScreenTitle, SpeakButton } from '../../components/common'
 import type { Person } from '../../data/types'
 import { useSettings } from '../../lib/settings'
 import { shuffle } from '../../lib/shuffle'
+import { Sparkles } from '../../components/Sparkles'
+import { flyTo } from '../../lib/motion'
+import { stopSpeaking } from '../../lib/speech'
+import { StoryStep } from './StoryStep'
 
 interface Props {
   person: Person
@@ -24,6 +28,22 @@ export function QuizStep({ person, onDone }: Props) {
   const [index, setIndex] = useState(0)
   const [tried, setTried] = useState<string[]>([])
   const [solved, setSolved] = useState(false)
+  const [storyOpen, setStoryOpen] = useState(false)
+  const flyRef = useRef<HTMLDivElement>(null)
+  const slotRef = useRef<HTMLSpanElement>(null)
+  const rightRef = useRef<HTMLButtonElement>(null)
+
+  // 맞히면 고른 보기에서 진행 칸으로 조각이 날아간다 (다음 단추는 기다리지 않고 바로 누를 수 있다)
+  useLayoutEffect(() => {
+    if (!solved || !flyRef.current || !slotRef.current || !rightRef.current) return
+    const a = flyTo(flyRef.current, rightRef.current.getBoundingClientRect(), slotRef.current.getBoundingClientRect())
+    return () => a?.cancel()
+  }, [solved])
+
+  const closeStory = () => {
+    stopSpeaking()
+    setStoryOpen(false)
+  }
 
   const q = person.quiz[index]
   const choices = useMemo(() => shuffle(q.choices), [q])
@@ -52,15 +72,21 @@ export function QuizStep({ person, onDone }: Props) {
 
   return (
     <>
-      <div className="piece-progress" aria-label={`조각 ${index + (solved ? 1 : 0)}개 얻음`}>
-        {person.quiz.map((_, i) => {
-          const got = i < index || (i === index && solved)
-          return (
-            <span key={i} className={got ? 'slot got' : i === index ? 'slot now' : 'slot'} aria-hidden>
-              {got ? '✓' : i + 1}
-            </span>
-          )
-        })}
+      <div className="q-tools">
+        <div className="piece-progress" aria-label={`조각 ${index + (solved ? 1 : 0)}개 얻음`}>
+          {person.quiz.map((_, i) => {
+            const got = i < index || (i === index && solved)
+            return (
+              <span key={i} ref={i === index ? slotRef : undefined} className={got ? (i === index ? 'slot got just' : 'slot got') : i === index ? 'slot now' : 'slot'} aria-hidden>
+                {got ? '✓' : i + 1}
+              </span>
+            )
+          })}
+        </div>
+        <button type="button" className="sub-btn" onClick={() => setStoryOpen(true)}>
+          <Art name="follow" size={44} />
+          이야기 다시 보기
+        </button>
       </div>
 
       <div className="q-head">
@@ -70,7 +96,7 @@ export function QuizStep({ person, onDone }: Props) {
         </ScreenTitle>
       </div>
 
-      <div className="choice-grid">
+      <div className="choice-grid" key={index}>
         {choices.map((c) => {
           const wrong = tried.includes(c)
           const right = solved && c === q.answer
@@ -79,12 +105,14 @@ export function QuizStep({ person, onDone }: Props) {
             <div key={c} className="choice-wrap">
               <button
                 type="button"
+                ref={right ? rightRef : undefined}
                 className={`choice${wrong ? ' tried' : ''}${right ? ' right' : ''}`}
                 onClick={() => pick(c)}
                 disabled={solved && !right}
               >
                 {who && <ArtTile name={personArt(who)} tint="lime" size={96} className="choice-art" />}
                 <span>{c}</span>
+                {right && <Sparkles />}
               </button>
               <SpeakButton text={c} />
             </div>
@@ -100,6 +128,11 @@ export function QuizStep({ person, onDone }: Props) {
       )}
 
       {solved && (
+        <div className="fly-piece" ref={flyRef} aria-hidden>
+          <Art name="help-low" size={96} />
+        </div>
+      )}
+      {solved && (
         <div className="got-piece" role="status">
           <span className="got-piece-icon" aria-hidden>
             <Art name="help-low" size={72} />
@@ -113,6 +146,17 @@ export function QuizStep({ person, onDone }: Props) {
           <button type="button" className="next-btn" onClick={next}>
             {index + 1 >= person.quiz.length ? '소개서 만들러 가기' : '다음 문제'}
           </button>
+        </div>
+      )}
+
+      {storyOpen && (
+        <div className="modal-backdrop">
+          <div className="modal story-modal" role="dialog" aria-modal="true" aria-label={`${person.name} 이야기 다시 보기`}>
+            <button type="button" className="sub-btn" onClick={closeStory}>
+              닫기
+            </button>
+            <StoryStep person={person} doneLabel="문제로 돌아가기" onNext={closeStory} />
+          </div>
         </div>
       )}
     </>

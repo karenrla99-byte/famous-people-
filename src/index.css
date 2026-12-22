@@ -49,7 +49,6 @@
   --c-gray: #000;
 }
 :root[data-contrast='high'] .big-btn,
-:root[data-contrast='high'] .person-card,
 :root[data-contrast='high'] .chip,
 :root[data-contrast='high'] .seg button { border: 3px solid #fff !important; color: #fff; }
 
@@ -131,25 +130,13 @@ h1, h2 { margin: 0; }
   min-width: 56px; min-height: 56px; border-radius: 50%;
   border: 2px solid var(--line); background: var(--card); font-size: 1.5rem; line-height: 1;
 }
-.big-btn-wrap > .speak-btn, .person-card-wrap > .speak-btn { position: absolute; top: 8px; right: 8px; }
+.big-btn-wrap > .speak-btn { position: absolute; top: 8px; right: 8px; }
 
 .back-btn {
   align-self: flex-start; min-height: var(--btn-min); min-width: 140px; padding: 0 24px;
   border: 3px solid var(--line); border-radius: 20px; background: var(--card); font-weight: 700; font-size: 1.2rem;
 }
 
-/* 인물 카드 */
-.card-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 20px; width: 100%; }
-.person-card-wrap { position: relative; display: flex; }
-.person-card {
-  flex: 1; min-height: 240px; border: 3px solid var(--line); border-radius: 28px; background: var(--card);
-  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; padding: 20px;
-  box-shadow: 0 6px 0 var(--line);
-}
-.person-card:active { transform: translateY(4px); box-shadow: 0 2px 0 var(--line); }
-.person-emoji { font-size: 4.5rem; line-height: 1.1; }
-.person-name { font-size: 1.8rem; font-weight: 800; }
-.person-line { font-size: 1rem; color: var(--muted); text-align: center; }
 
 .chip-row { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
 .chip {

@@ -6,7 +6,7 @@ import { ERAS, EXTRA_EMOJI, JUNK_WORDS, PLACES, type EraId, type PlaceId, type T
 import type { HelpLevel } from '../../data/types'
 import { useSettings } from '../../lib/settings'
 import { shuffle } from '../../lib/shuffle'
-import { checkQuery, LIGHT_INFO, type SignalResult } from '../../lib/signal'
+import { badExample, checkQuery, goodExample, LIGHT_INFO, suggestQuery, type SignalResult } from '../../lib/signal'
 
 /* ---------- ① 좁히기 ---------- */
 
@@ -55,7 +55,7 @@ export function QueryBar({ words, onRemove, light }: { words: string[]; onRemove
       <span className="query-icon" aria-hidden>
         
       </span>
-      {words.length === 0 && <span className="query-empty">낱말을 눌러서 넣어요</span>}
+      {words.length === 0 && <span className="query-empty">아직 낱말이 없어요</span>}
       {words.map((w, i) => (
         <span key={`${w}-${i}`} className="query-block">
           {w}
@@ -70,6 +70,64 @@ export function QueryBar({ words, onRemove, light }: { words: string[]; onRemove
         <span className={`query-light light-dot ${light}`} title={LIGHT_INFO[light].label} role="img" aria-label={LIGHT_INFO[light].label} />
       )}
     </div>
+  )
+}
+
+/* ---------- 보고 쓰는 본보기 ---------- */
+
+function WordBlocks({ words }: { words: string[] }) {
+  return (
+    <span className="word-blocks">
+      {words.map((w) => (
+        <span key={w} className="query-block">
+          {w}
+        </span>
+      ))}
+    </span>
+  )
+}
+
+/** 낱말 보기판: 누르지 않고 보고 쓴다 */
+function WordBoard({ words, emojiOf }: { words: string[]; emojiOf: (w: string) => string }) {
+  return (
+    <section className="word-board">
+      <div className="word-board-head">
+        <h2>이런 낱말을 보고 써요</h2>
+        <SpeakButton text={`이런 낱말을 보고 써요. ${words.join(', ')}.`} />
+      </div>
+      <ul className="word-board-list">
+        {words.map((w) => (
+          <li key={w}>
+            <span aria-hidden>{emojiOf(w)}</span>
+            {w}
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
+}
+
+/** 본보기 검색어: 좋은 예와 고칠 예를 신호등과 함께 */
+function Examples({ topicWords, extra }: { topicWords: TopicWords; extra: string[] }) {
+  const rows = [goodExample(topicWords, extra), badExample(topicWords)].map((words) => ({ words, light: checkQuery(words, topicWords.core, extra).light }))
+  return (
+    <section className="word-board">
+      <div className="word-board-head">
+        <h2>본보기 검색어</h2>
+        <SpeakButton text={`본보기 검색어. ${rows.map((r) => `${r.words.join(', ')}. ${LIGHT_INFO[r.light].label}.`).join(' ')}`} />
+      </div>
+      <ul className="examples">
+        {rows.map((r) => (
+          <li key={r.light}>
+            <span className="example-light">
+              <span className={`light-dot ${r.light}`} aria-hidden />
+              {LIGHT_INFO[r.light].label}
+            </span>
+            <WordBlocks words={r.words} />
+          </li>
+        ))}
+      </ul>
+    </section>
   )
 }
 
@@ -123,7 +181,7 @@ export function WordsStep({
   return (
     <>
       <ScreenTitle
-        speech={level === 'high' ? '검색어에 넣을 낱말을 직접 써요. 문장 말고 낱말로 써요.' : '검색어에 넣을 낱말을 골라요. 필요한 낱말만 골라요.'}
+        speech={level === 'high' ? '검색어에 넣을 낱말을 직접 써요. 아래 낱말을 보고 써도 돼요.' : '검색어에 넣을 낱말을 골라요. 필요한 낱말만 골라요.'}
       >
         검색어 만들기
       </ScreenTitle>
@@ -151,12 +209,15 @@ export function WordsStep({
 
       {level !== 'low' && (
         <div className="word-type">
-          <VoiceTextInput label="낱말 직접 쓰기" value={typed} onChange={setTyped} placeholder="예: 장군 한국" maxLength={40} />
+          <VoiceTextInput label="낱말 직접 쓰기" value={typed} onChange={setTyped} placeholder={`예: ${goodExample(topicWords, extra).join(' ')}`} maxLength={40} />
           <button type="button" className="sub-btn" onClick={addTyped} disabled={!typed.trim()}>
             넣기
           </button>
         </div>
       )}
+
+      {level === 'high' && <WordBoard words={[...new Set([...topicWords.core, ...extra])]} emojiOf={emojiOf} />}
+      <Examples topicWords={topicWords} extra={extra} />
 
       <button type="button" className="next-btn" disabled={words.length === 0} onClick={onNext}>
         신호등으로 점검하기
@@ -195,7 +256,8 @@ export function CheckStep({
   onNext: () => void
 }) {
   const sig = checkQuery(words, topicWords.core, extra)
-  const speech = `${LIGHT_INFO[sig.light].label}. ${sig.title} ${sig.advice.map((a) => a.text).join(' ')}`
+  const better = sig.light === 'green' ? null : suggestQuery(words, topicWords, extra)
+  const speech = `${LIGHT_INFO[sig.light].label}. ${sig.title} ${sig.advice.map((a) => a.text).join(' ')}${better ? ` 이렇게 바꿔 봐요. ${better.join(', ')}.` : ''}`
 
   return (
     <>
@@ -225,6 +287,15 @@ export function CheckStep({
                 ))}
             </div>
           ))}
+          {better && (
+            <div className="suggest">
+              이렇게 바꿔 봐요 →
+              <WordBlocks words={better} />
+              <button type="button" className="next-btn" onClick={() => onChange(better)}>
+                이대로 바꾸기
+              </button>
+            </div>
+          )}
           {sig.light === 'green' && <div className="signal-advice">이 검색어로 찾아볼 수 있어요.</div>}
         </div>
       </div>
