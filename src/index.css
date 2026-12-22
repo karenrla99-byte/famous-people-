@@ -1,7 +1,6 @@
-/* 글꼴: Pretendard (SIL OFL, src/fonts.css) — 없으면 시스템 글꼴
+/* 글꼴: 학교안심 포스터(제목)·산뜻돋움(내용) — src/fonts.css
  * 색: #FBFDD8 바탕 · #CFD661 연두 · #53A2C7 하늘 · #324E90 남색 */
 :root {
-  --font: 'Pretendard', 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', system-ui, sans-serif;
   --scale: 1;
   --p-cream: #fbfdd8;
   --p-lime: #cfd661;

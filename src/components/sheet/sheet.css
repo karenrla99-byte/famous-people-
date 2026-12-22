@@ -4,7 +4,7 @@
 .sp-page {
   position: relative; box-sizing: border-box; overflow: hidden;
   padding: 46px 52px 40px; background: #fff; color: #222;
-  font-family: 'Pretendard', 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', system-ui, sans-serif;
+  font-family: var(--font);
   font-size: 20px; line-height: 1.45;
   -webkit-print-color-adjust: exact; print-color-adjust: exact;
 }
@@ -39,9 +39,9 @@
 
 /* 📰 신문 */
 .nw-mast { text-align: center; border-bottom: 5px double #222; padding-bottom: 6px; }
-.nw-title { font-family: 'Pretendard', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif; font-size: 50px; font-weight: 900; letter-spacing: 0.25em; line-height: 1.1; color: var(--c); }
+.nw-title { font-size: 50px; font-weight: 900; letter-spacing: 0.25em; line-height: 1.1; color: var(--c); }
 .nw-sub { display: flex; justify-content: space-between; align-items: center; font-size: 15px; border-top: 1.5px solid #222; margin-top: 6px; padding-top: 4px; font-weight: 700; }
-.nw-name { margin: 8px 0 10px; font-family: 'Pretendard', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif; font-weight: 900; line-height: 1.1; text-align: center; }
+.nw-name { margin: 8px 0 10px; font-weight: 900; line-height: 1.1; text-align: center; }
 .nw-photo .sp-photo-box { border: 2px solid #222; border-radius: 0; filter: none; }
 .nw-cols { display: block; column-count: 2; column-gap: 28px; column-rule: 1.5px solid #ccc; }
 .nw-cols .sp-sec { break-inside: avoid; margin-bottom: 14px; }
