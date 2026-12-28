@@ -1,6 +1,6 @@
 import { Pic } from '../Pic'
 import type { CSSProperties, ReactNode } from 'react'
-import { GROUPS } from '../../data/people'
+import { GROUPS, toGroups } from '../../data/people'
 import { CHECK_MARKS, COLORS, fitSize, placedStickers, type SheetRender, type SheetSide } from '../../lib/sheets'
 import { stickerById } from './stickers'
 
@@ -105,7 +105,7 @@ function Photo({ data, className }: { data: SheetRender; className?: string }) {
 
 function GroupDeco({ data }: { data: SheetRender }) {
   if (!data.decor.groupDeco) return null
-  const g = GROUPS.find((gr) => data.groups.includes(gr.id))
+  const g = GROUPS.find((gr) => gr.id === toGroups(data.groups)[0])
   if (!g) return null
   return (
     <span className="sp-group" title={g.name}>

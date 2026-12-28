@@ -9,6 +9,12 @@ import { useSettings } from '../../lib/settings'
 
 /** 이야기 문장마다 어울리는 그림 (낱말로 고른다. 위에 있는 것이 먼저) */
 const LINE_ART: [RegExp, ArtName, Tint][] = [
+  [/강릉/, 'gangneung', 'sky'],
+  [/풀과 벌레|그림으로/, 'insects', 'sun'],
+  [/홍길동/, 'story-book', 'sun'],
+  [/시를|시는/, 'poem', 'coral'],
+  [/어머니|아들|동생|누나/, 'great', 'coral'],
+  [/지폐/, 'shine', 'sun'],
   [/거북선|배로/, 'turtle-ship', 'sky'],
   [/한글|훈민정음/, 'hangul', 'sun'],
   [/만세|독립/, 'flag', 'lime'],

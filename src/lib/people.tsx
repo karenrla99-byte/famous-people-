@@ -3,7 +3,7 @@
  * 고친 인물은 같은 id로 덮어쓰고, [원래대로]를 누르면 덮어쓴 것만 지운다.
  */
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
-import { PEOPLE } from '../data/people'
+import { PEOPLE, toGroups } from '../data/people'
 import type { Person } from '../data/types'
 import { deleteArtwork } from './artwork'
 import { idbDelete, idbGet, idbKeys, idbPut } from './db'
@@ -34,7 +34,9 @@ async function loadRecords(): Promise<PersonRecord[]> {
   try {
     const keys = await idbKeys('people')
     const recs = await Promise.all(keys.map((k) => idbGet<PersonRecord>('people', k)))
-    return recs.filter((r): r is PersonRecord => !!r && !!r.person?.id)
+    return recs
+      .filter((r): r is PersonRecord => !!r && !!r.person?.id)
+      .map((r) => ({ ...r, person: { ...r.person, groups: toGroups(r.person.groups ?? []) } }))
   } catch {
     return []
   }

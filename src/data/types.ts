@@ -2,13 +2,10 @@
 export type HelpLevel = 'low' | 'mid' | 'high'
 
 export type GroupId =
-  | 'defend' // 나라를 지킨 위인
   | 'shine' // 나라를 빛낸 위인
-  | 'gangneung' // 강릉의 위인
-  | 'writer' // 글을 쓴 사람
   | 'athlete' // 운동선수
-  | 'artist' // 예술가
-  | 'musician' // 음악가
+  | 'artist' // 예술가 (그림·음악·글)
+  | 'gangneung' // 강릉을 빛낸 위인
 
 export interface Group {
   id: GroupId

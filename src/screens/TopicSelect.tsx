@@ -4,6 +4,7 @@ import { TOPICS, type Topic } from '../data/levels'
 
 const ART: Record<string, ArtName> = {
   defend: 'defend', sport: 'sport', art: 'art', music: 'music', writing: 'writing', invent: 'invent', gangneung: 'gangneung',
+  shine: 'shine', athlete: 'sport', artist: 'art',
 }
 
 interface Props {
@@ -24,7 +25,7 @@ export function TopicSelect({ title, topics = TOPICS, onPick, onBack }: Props) {
           <BigButton
             key={t.id}
             label={t.label}
-            icon={<ArtTile name={ART[t.id] ?? 'shine'} tint={TINTS[Math.max(0, TOPICS.indexOf(t)) % TINTS.length]} size={120} />}
+            icon={<ArtTile name={ART[t.id] ?? 'shine'} tint={TINTS[topics.indexOf(t) % TINTS.length]} size={120} />}
             noSpeak
             onClick={() => onPick(t)}
           />

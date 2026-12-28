@@ -8,7 +8,8 @@ from PIL import Image
 
 ROOT = Path(__file__).resolve().parent.parent
 SRC, OUT = ROOT / '그림-에셋', ROOT / 'src/assets/pictures'
-PEOPLE = {'이순신': 'yi-sun-sin', '세종대왕': 'sejong', '유관순': 'yu-gwan-sun', '김구': 'kim-gu', '손흥민': 'son-heung-min', '김연아': 'kim-yu-na'}
+PEOPLE = {'이순신': 'yi-sun-sin', '세종대왕': 'sejong', '유관순': 'yu-gwan-sun', '김구': 'kim-gu', '손흥민': 'son-heung-min', '김연아': 'kim-yu-na',
+          '신사임당': 'shin-saimdang', '율곡이이': 'yi-i', '허균': 'heo-gyun', '허난설헌': 'heo-nanseolheon'}
 
 
 def convert(src: Path, name: str, size: tuple[int, int], quality: int) -> int:

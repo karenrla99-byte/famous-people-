@@ -10,6 +10,7 @@ export type ArtName =
   | 'help-low' | 'help-mid' | 'help-high'
   | 'defend' | 'shine' | 'sport' | 'art' | 'music' | 'writing' | 'invent' | 'gangneung'
   | 'turtle-ship' | 'hangul' | 'flag' | 'book' | 'ball' | 'skate'
+  | 'insects' | 'bamboo-book' | 'story-book' | 'poem'
   | 'who' | 'whenWhere' | 'job' | 'deed' | 'great'
   | 'quiz' | 'sheet' | 'camera' | 'trophy' | 'link' | 'check'
 
@@ -225,6 +226,63 @@ const ART: Record<ArtName, ReactNode> = {
       </g>
     </>
   ),
+  // 풀과 꽃, 나비와 벌레
+  insects: (
+    <>
+      <path d="M12 106H108" fill="none" strokeWidth={4} stroke={C.lime} />
+      <path d="M40 106Q36 74 44 50M40 88Q22 84 18 68Q36 68 40 88M41 78Q58 76 62 60Q46 60 41 78" fill={C.lime} />
+      {[0, 72, 144, 216, 288].map((a) => (
+        <ellipse key={a} cx={44} cy={28} rx={8} ry={12} fill={C.coral} transform={`rotate(${a} 44 40)`} />
+      ))}
+      <circle cx={44} cy={40} r={6} fill={C.sun} />
+      <path d="M88 40Q70 14 66 34Q66 48 88 46Q110 48 110 34Q106 14 88 40Z" fill={C.sky} />
+      <path d="M88 46Q74 50 78 62Q86 62 88 48Q90 62 98 62Q102 50 88 46Z" fill={C.sun} />
+      <path d="M88 34V58M88 34l-6-10M88 34l6-10" fill="none" strokeWidth={4} />
+      <ellipse cx={84} cy={94} rx={16} ry={11} fill={C.coral} />
+      <path d="M84 83V105M68 92Q58 90 60 98Q64 102 70 100" fill={C.ink} />
+      <path d="M76 91h.1M92 91h.1M77 99h.1M91 99h.1" strokeWidth={5} />
+    </>
+  ),
+  // 책과 검은 대나무(오죽)
+  'bamboo-book': (
+    <>
+      <path d="M92 8V96M106 24V96" strokeWidth={8} stroke={C.navy} />
+      <path d="M86 34h12M86 62h12M100 48h12M100 74h12" strokeWidth={3} stroke={C.cream} />
+      <path d="M92 24Q72 26 66 12Q86 8 92 24M92 46Q74 52 64 40Q82 32 92 46" fill={C.lime} />
+      <rect x={14} y={82} width={76} height={18} rx={4} fill={C.coral} />
+      <rect x={20} y={64} width={66} height={18} rx={4} fill={C.sky} />
+      <path d="M50 58Q34 46 14 52V24Q34 18 50 30Q58 24 68 22V50Q58 50 50 58Z" fill={C.white} />
+      <path d="M50 30V58M22 33q10-3 20 3M22 42q10-3 20 3" fill="none" strokeWidth={2.4} />
+      <path d="M78 86v10" stroke={C.cream} />
+    </>
+  ),
+  // 이야기책과 초립
+  'story-book': (
+    <>
+      <path d="M60 104Q36 88 10 94V48Q36 42 60 58Q84 42 110 48V94Q84 88 60 104Z" fill={C.white} />
+      <path d="M60 58V104M20 60q16-3 30 5M20 72q16-3 30 5M70 65q14-8 30-5M70 77q14-8 30-5" fill="none" strokeWidth={2.6} />
+      <path d="M44 36Q44 12 60 12Q76 12 76 36Z" fill={C.sun} />
+      <ellipse cx={60} cy={37} rx={34} ry={8} fill={C.sun} />
+      <path d="M44 31Q60 38 76 31" fill="none" stroke={C.coral} strokeWidth={5} />
+      <Sparkle x={18} y={26} r={8} fill={C.coral} />
+      <Sparkle x={102} y={22} r={8} fill={C.sky} />
+    </>
+  ),
+  // 붓과 시를 쓴 종이, 꽃
+  poem: (
+    <>
+      <path d="M16 22H78V98Q66 106 54 98T30 98T16 98Z" fill={C.cream} />
+      <path d="M64 34V80M50 34V70M36 34V76" fill="none" strokeWidth={4} strokeDasharray="7 7" />
+      <g transform="rotate(28 92 56)">
+        <rect x={88} y={8} width={9} height={58} rx={4} fill={C.coral} />
+        <path d="M86 66h13Q100 82 92 92Q84 82 86 66Z" fill={C.ink} />
+      </g>
+      {[0, 72, 144, 216, 288].map((a) => (
+        <circle key={a} cx={96} cy={90} r={6.5} fill="#f9c9c0" transform={`rotate(${a} 96 99)`} />
+      ))}
+      <circle cx={96} cy={99} r={4} fill={C.sun} />
+    </>
+  ),
   ball: (
     <>
       <path d="M10 104H110" fill="none" strokeWidth={3} stroke={C.lime} />
@@ -356,15 +414,16 @@ const PERSON_ART: Record<string, ArtName> = {
   'kim-gu': 'book',
   'son-heung-min': 'ball',
   'kim-yu-na': 'skate',
+  'shin-saimdang': 'insects',
+  'yi-i': 'bamboo-book',
+  'heo-gyun': 'story-book',
+  'heo-nanseolheon': 'poem',
 }
 const GROUP_ART: Record<string, ArtName> = {
-  defend: 'defend',
   shine: 'shine',
   gangneung: 'gangneung',
-  writer: 'writing',
   athlete: 'sport',
   artist: 'art',
-  musician: 'music',
 }
 export function personArt(p: Pick<Person, 'id' | 'groups'>): ArtName {
   return PERSON_ART[p.id] ?? GROUP_ART[p.groups[0]] ?? 'shine'
@@ -374,7 +433,7 @@ export function personArt(p: Pick<Person, 'id' | 'groups'>): ArtName {
 export const TINTS = ['lime', 'sky', 'sun', 'coral'] as const
 export type Tint = (typeof TINTS)[number]
 const GROUP_TINT: Record<string, Tint> = {
-  defend: 'sky', shine: 'sun', gangneung: 'sky', writer: 'lime', athlete: 'coral', artist: 'sun', musician: 'lime',
+  shine: 'sun', gangneung: 'sky', athlete: 'coral', artist: 'lime',
 }
 export const personTint = (p: Pick<Person, 'groups'>): Tint => GROUP_TINT[p.groups[0]] ?? 'lime'
 

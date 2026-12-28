@@ -14,6 +14,10 @@ const ART_CAPTION: Record<string, string> = {
   'kim-gu': '태극기와 책',
   'son-heung-min': '축구공과 골대',
   'kim-yu-na': '스케이트와 금메달',
+  'shin-saimdang': '풀과 벌레 그림',
+  'yi-i': '책과 오죽헌',
+  'heo-gyun': '홍길동 이야기책',
+  'heo-nanseolheon': '붓과 시집',
 }
 
 /** 대표 그림 */
