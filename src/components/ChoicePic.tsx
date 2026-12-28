@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { smallPicture } from '../data/pictures'
+import { choicePicture, smallPicture } from '../data/pictures'
 import { Art, type ArtName } from './Art'
 
 /** 보기에 붙이는 그림. 작은 그림(이모지로 찾기), 직접 그린 Art, 아래 EXTRA 중 하나 */
@@ -13,6 +13,7 @@ const Letter = ({ x, y, ch, fill, rot }: { x: number; y: number; ch: string; fil
 )
 const Waves = ({ y }: { y: number }) => <path d={`M8 ${y}q9-9 17 0t17 0 17 0 17 0 17 0 17 0V108H8Z`} fill={K.sky} />
 
+/** 임시 그림: 그림-에셋/5-보기그림 에 그림이 들어오면 그 그림이 나온다 */
 const EXTRA = {
   // 바다 위 큰 다리
   busan: (
@@ -198,12 +199,15 @@ export function ChoicePic({ text, className = '' }: { text: string; className?: 
   if (!f) return null
   const cls = `choice-pic ${className}`
   if ('art' in f) return <Art name={f.art} className={cls} />
-  if ('extra' in f)
+  if ('extra' in f) {
+    const drawn = choicePicture(f.extra)
+    if (drawn) return <img className={cls} src={drawn} alt="" draggable={false} />
     return (
       <svg className={cls} viewBox="0 0 120 120" aria-hidden stroke={K.ink} strokeWidth={3} strokeLinejoin="round" strokeLinecap="round">
         {EXTRA[f.extra]}
       </svg>
     )
+  }
   const src = smallPicture(f.e)
   return src ? <img className={cls} src={src} alt="" draggable={false} /> : null
 }

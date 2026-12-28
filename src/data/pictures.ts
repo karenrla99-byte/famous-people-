@@ -31,6 +31,10 @@ export function builtinScene(personId: string, line: string): string | undefined
 /** 출처·저작권 카드 그림 */
 export const lessonPicture = (cardId: number) => pic(`lesson/${cardId}`)
 
+/** 문제 보기 그림: 순서 = 그림-에셋/5-보기그림 의 번호 */
+const CHOICE = 'busan jeju gwangju cheonan haeju plane car abc numbers swim hello together'.split(' ')
+export const choicePicture = (name: string) => pic(`choice/${String(CHOICE.indexOf(name) + 1).padStart(2, '0')}`)
+
 /** 작은 그림: 순서 = 그림-에셋/3-작은그림 의 번호 */
 const SMALL = (
   '⚓ 🏯 🪖 🐢 💪 📜 👑 ❤️ 🇰🇷 🏡 ✊ 📣 📖 ⚽ 🏞️ 🥅 🔥 ⛸️ 🏙️ 🥇 🛡️ ⚔️ ⭐ 🏃 🏟️ 👩‍🎨 🖼️ 🎨 🏛️ 🎵 🎹 🎤 🎻 ✍️ 📚 🧸 💡 🔬 🛠️ 🔧 🌊 🧑 📱 🤷 🌏 ' +

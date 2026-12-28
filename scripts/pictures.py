@@ -34,6 +34,8 @@ def jobs():
         yield f, f'small/{f.stem[:2]}', (400, 400), 88
     for f in sorted((SRC / '4-출처카드').glob('*.png')):
         yield f, f'lesson/{f.stem[0]}', (400, 400), 88
+    for f in sorted((SRC / '5-보기그림').glob('*.png')):
+        yield f, f'choice/{f.stem[:2]}', (400, 400), 88
 
 
 if __name__ == '__main__':
