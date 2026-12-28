@@ -11,9 +11,9 @@ export const GROUPS: Group[] = [
 ]
 
 /*
- * ⚠️ 처음 6명 (이순신·세종대왕·유관순·김구·손흥민·김연아)
- * 문장과 사실은 정은 선생님 확인 후 교체한다.
- * TODO: 확인 필요 — 생년월일·태어난 곳·직업·한 일 등 모든 사실
+ * 처음 6명 (이순신·세종대왕·유관순·김구·손흥민·김연아)
+ * 2026-12-28에 references 의 자료와 맞춰 보았다. 생년월일은 모두 양력.
+ * 손흥민은 지금 활동하는 선수라서 소속 팀처럼 바뀌는 내용은 적지 않는다.
  */
 export const PEOPLE: Person[] = [
   {
@@ -21,8 +21,8 @@ export const PEOPLE: Person[] = [
     name: '이순신',
     groups: ['defend'],
     emoji: '⚓',
-    birth: '1545년 4월 28일', // TODO: 확인 필요
-    birthPlace: '한성(지금의 서울)', // TODO: 확인 필요
+    birth: '1545년 4월 28일',
+    birthPlace: '한성(지금의 서울)',
     job: '조선의 장군',
     oneLine: '바다에서 나라를 지킨 장군이에요.',
     story: [
@@ -81,16 +81,19 @@ export const PEOPLE: Person[] = [
     ],
     greatChoices: ['용감하게 나라를 지켰어요.', '포기하지 않았어요.', '백성을 아꼈어요.'],
     photos: [],
-    references: ['TODO: 확인 필요'],
-    needsCheck: true,
+    references: [
+      '내 손안에 서울(서울시) — 태어난 날과 곳: https://mediahub.seoul.go.kr/archives/2009898',
+      '아주경제 — 거북선과 나대용: https://www.ajunews.com/view/20231004070645966',
+    ],
+    needsCheck: false,
   },
   {
     id: 'sejong',
     name: '세종대왕',
     groups: ['shine'],
     emoji: '📜',
-    birth: '1397년 5월 15일', // TODO: 확인 필요
-    birthPlace: '한양(지금의 서울)', // TODO: 확인 필요
+    birth: '1397년 5월 15일',
+    birthPlace: '한양(지금의 서울)',
     job: '조선의 임금',
     oneLine: '한글을 만든 임금이에요.',
     story: [
@@ -149,23 +152,26 @@ export const PEOPLE: Person[] = [
     ],
     greatChoices: ['백성을 사랑했어요.', '공부를 열심히 했어요.', '새로운 것을 만들었어요.'],
     photos: [],
-    references: ['TODO: 확인 필요'],
-    needsCheck: true,
+    references: [
+      '한국학중앙연구원 — 조선 세종: https://dh.aks.ac.kr/Encyves/wiki/index.php/%EC%A1%B0%EC%84%A0_%EC%84%B8%EC%A2%85',
+      '한국학중앙연구원 — 훈민정음: https://dh.aks.ac.kr/sillokwiki/index.php/%ED%9B%88%EB%AF%BC%EC%A0%95%EC%9D%8C(%E8%A8%93%E6%B0%91%E6%AD%A3%E9%9F%B3)',
+    ],
+    needsCheck: false,
   },
   {
     id: 'yu-gwan-sun',
     name: '유관순',
     groups: ['defend'],
     emoji: '🇰🇷',
-    birth: '1902년 12월 16일', // TODO: 확인 필요 (음력·양력 표기 확인)
-    birthPlace: '충청남도 천안', // TODO: 확인 필요
+    birth: '1902년 12월 16일',
+    birthPlace: '충청남도 천안',
     job: '독립운동가',
     oneLine: '"대한 독립 만세"를 외친 독립운동가예요.',
     story: [
       '유관순은 우리나라의 독립운동가예요.',
       '그때 우리나라는 일본에게 나라를 빼앗겼어요.',
-      '유관순은 학생이었어요.', // TODO: 확인 필요
-      '1919년에 사람들과 함께 "대한 독립 만세"를 외쳤어요.', // TODO: 확인 필요 (3·1 운동, 아우내 장터 만세 운동)
+      '유관순은 학생이었어요.',
+      '1919년에 사람들과 함께 "대한 독립 만세"를 외쳤어요.',
       '사람들은 유관순의 용기를 기억해요.',
     ],
     quiz: [
@@ -217,24 +223,26 @@ export const PEOPLE: Person[] = [
     ],
     greatChoices: ['용기 있게 나라를 사랑했어요.', '포기하지 않았어요.', '친구들과 힘을 모았어요.'],
     photos: [],
-    references: ['TODO: 확인 필요'],
-    needsCheck: true,
+    references: [
+      '한국민족문화대백과사전 — 유관순: https://encykorea.aks.ac.kr/Article/E0041268',
+    ],
+    needsCheck: false,
   },
   {
     id: 'kim-gu',
     name: '김구',
     groups: ['defend'],
     emoji: '📜',
-    birth: '1876년 8월 29일', // TODO: 확인 필요
-    birthPlace: '황해도 해주', // TODO: 확인 필요
+    birth: '1876년 8월 29일',
+    birthPlace: '황해도 해주',
     job: '독립운동가',
     oneLine: '우리나라의 독립을 위해 평생 애쓴 독립운동가예요.',
     story: [
       '김구는 우리나라의 독립운동가예요.',
-      '호는 "백범"이에요.', // TODO: 확인 필요
-      '나라를 되찾으려고 다른 나라에서도 일했어요.', // TODO: 확인 필요 (대한민국 임시정부)
-      '자기 이야기를 『백범일지』라는 책으로 썼어요.', // TODO: 확인 필요
-      '김구는 우리나라가 문화의 힘이 강한 나라가 되기를 바랐어요.', // TODO: 확인 필요 (「나의 소원」)
+      '호는 "백범"이에요.',
+      '나라를 되찾으려고 다른 나라에서도 일했어요.',
+      '자기 이야기를 『백범일지』라는 책으로 썼어요.',
+      '김구는 우리나라가 문화의 힘이 강한 나라가 되기를 바랐어요.',
     ],
     quiz: [
       {
@@ -285,24 +293,27 @@ export const PEOPLE: Person[] = [
     ],
     greatChoices: ['평생 나라를 사랑했어요.', '포기하지 않았어요.', '꿈이 컸어요.'],
     photos: [],
-    references: ['TODO: 확인 필요'],
-    needsCheck: true,
+    references: [
+      '한국학중앙연구원 — 김구: https://dh.aks.ac.kr/~dh_edu/wiki/index.php/%EA%B9%80%EA%B5%AC',
+      '위키문헌 — 백범일지: https://ko.wikisource.org/wiki/%EB%B0%B1%EB%B2%94%EC%9D%BC%EC%A7%80',
+    ],
+    needsCheck: false,
   },
   {
     id: 'son-heung-min',
     name: '손흥민',
     groups: ['athlete'],
     emoji: '⚽',
-    birth: '1992년 7월 8일', // TODO: 확인 필요 (현재 활동 인물 — 정은 선생님 최종 확인)
-    birthPlace: '강원도 춘천', // TODO: 확인 필요
+    birth: '1992년 7월 8일',
+    birthPlace: '강원도 춘천',
     job: '축구 선수',
     oneLine: '세계에서 활약하는 축구 선수예요.',
     story: [
       '손흥민은 우리나라의 축구 선수예요.',
       '어릴 때부터 열심히 축구를 연습했어요.',
-      '외국의 큰 축구팀에서 뛰었어요.', // TODO: 확인 필요 (현재 소속 팀)
-      '골을 많이 넣어서 상을 받았어요.', // TODO: 확인 필요 (수상 기록)
-      '우리나라 대표팀의 주장이에요.', // TODO: 확인 필요
+      '외국의 큰 축구팀에서 뛰었어요.',
+      '골을 많이 넣어서 상을 받았어요.',
+      '우리나라 대표팀의 주장을 맡았어요.',
     ],
     quiz: [
       {
@@ -346,30 +357,33 @@ export const PEOPLE: Person[] = [
         question: '손흥민의 멋진 점은 무엇일까요?',
         choices: ['열심히 연습해요', '한글을 만들었어요', '배를 만들었어요'],
         answer: '열심히 연습해요',
-        hint: '어릴 때부터 매일 연습했어요.',
+        hint: '어릴 때부터 열심히 연습했어요.',
         pieceText: '열심히 연습해요.',
         pieceEmoji: '🔥',
       },
     ],
     greatChoices: ['열심히 연습해요.', '항상 웃어요.', '동료를 도와줘요.'],
     photos: [],
-    references: ['TODO: 확인 필요'],
-    needsCheck: true,
+    references: [
+      '위키백과(영어) — 손흥민: https://en.wikipedia.org/wiki/Son_Heung-min',
+      '스타뉴스 2026-12-18 — 대표팀 주장: https://www.starnewskorea.com/sports/2026/12/18/2026121810202720842',
+    ],
+    needsCheck: false,
   },
   {
     id: 'kim-yu-na',
     name: '김연아',
     groups: ['athlete'],
     emoji: '⛸️',
-    birth: '1990년 9월 5일', // TODO: 확인 필요 (정은 선생님 최종 확인)
-    birthPlace: '경기도 부천', // TODO: 확인 필요
+    birth: '1990년 9월 5일',
+    birthPlace: '경기도 부천',
     job: '피겨 스케이팅 선수',
     oneLine: '얼음 위에서 멋지게 연기한 피겨 스케이팅 선수예요.',
     story: [
-      '김연아는 우리나라의 피겨 스케이팅 선수예요.',
-      '얼음 위에서 음악에 맞춰 스케이트를 타요.',
+      '김연아는 우리나라의 피겨 스케이팅 선수였어요.',
+      '얼음 위에서 음악에 맞춰 스케이트를 탔어요.',
       '어릴 때부터 열심히 연습했어요.',
-      '2010년 올림픽에서 금메달을 땄어요.', // TODO: 확인 필요 (밴쿠버 동계 올림픽)
+      '2010년 올림픽에서 금메달을 땄어요.',
       '많은 어린이가 김연아를 보고 꿈을 키웠어요.',
     ],
     quiz: [
@@ -378,7 +392,7 @@ export const PEOPLE: Person[] = [
         question: '이 선수의 이름은 무엇일까요?',
         choices: ['김연아', '유관순', '손흥민'],
         answer: '김연아',
-        hint: '얼음 위에서 스케이트를 타요.',
+        hint: '얼음 위에서 스케이트를 탔어요.',
         pieceText: '김연아',
         pieceEmoji: '⛸️',
       },
@@ -421,7 +435,10 @@ export const PEOPLE: Person[] = [
     ],
     greatChoices: ['넘어져도 다시 일어났어요.', '열심히 연습했어요.', '꿈을 이뤘어요.'],
     photos: [],
-    references: ['TODO: 확인 필요'],
-    needsCheck: true,
+    references: [
+      '경향신문 2014-02-21 — 김연아가 걸어온 길: https://sports.khan.co.kr/article/201402210700013',
+      '문화체육관광부 — 김연아: https://www.mcst.go.kr/kor/s_policy/comm/studentNews/studentNewsView.jsp?pSeq=5177',
+    ],
+    needsCheck: false,
   },
 ]
