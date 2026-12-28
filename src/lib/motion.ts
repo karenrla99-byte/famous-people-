@@ -36,8 +36,8 @@ export function flyTo(node: HTMLElement, from: DOMRect, to: DOMRect): Animation 
     [
       { translate: at(from), scale: '0.6', opacity: 1 },
       { translate: at(from), scale: '1.25', opacity: 1, offset: 0.25 },
-      { translate: at(to), scale: '0.55', opacity: 1, offset: 0.95 },
-      { translate: at(to), scale: '0.3', opacity: 0 },
+      { translate: at(to), scale: '0.7', opacity: 1, offset: 0.95 },
+      { translate: at(to), scale: '0.7', opacity: 0 },
     ],
     { duration: 600, easing: 'ease-in-out', fill: 'both' },
   )

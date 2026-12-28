@@ -212,8 +212,8 @@ export function FollowFlow({ person, level, onExit, onHome }: Props) {
 
   return (
     <div className="screen follow">
+      {step !== 'done' && <BackButton onClick={back} label={idx === 0 ? '인물 고르기' : '뒤로'} />}
       <div className="follow-top">
-        {step !== 'done' && <BackButton onClick={back} label={idx === 0 ? '인물 고르기' : '뒤로'} />}
         <Progress index={idx} total={steps.length} label={STEP_INFO[step].label} art={STEP_INFO[step].art} />
       </div>
       {body}

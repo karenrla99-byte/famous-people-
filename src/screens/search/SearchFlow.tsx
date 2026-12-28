@@ -277,8 +277,8 @@ export function SearchFlow({ topic, level, onExit, onHome }: Props) {
 
   return (
     <div className="screen follow search">
+      <BackButton onClick={back_} label={idx === 0 ? '주제 고르기' : '뒤로'} />
       <div className="follow-top">
-        <BackButton onClick={back_} label={idx === 0 ? '주제 고르기' : '뒤로'} />
         <Progress index={pi} total={phaseSteps.length} label={`${phase.label} · ${STEP_INFO[step].label}`} art={STEP_INFO[step].art} />
         <HelpButton />
       </div>

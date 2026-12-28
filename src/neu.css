@@ -131,23 +131,24 @@
 .meter i:nth-child(1) { height: 16px; } .meter i:nth-child(2) { height: 28px; } .meter i:nth-child(3) { height: 40px; }
 .meter i.on { background: var(--p-sky); box-shadow: none; }
 
-/* 뒤로 단추·진행 막대를 위쪽 단추 줄에 함께 둔다 (화면이 넓고 단추가 위에 있을 때) */
-@media (min-width: 900px) {
-  :root:not([data-controls='bottom']) .screen > .back-btn:first-child,
+/* 진행 막대는 위쪽 단추 줄 가운데, 뒤로 단추는 크게·처음 바로 아래 */
+@media (min-width: 700px) {
   :root:not([data-controls='bottom']) .follow-top {
-    position: fixed; top: 8px; z-index: 11; margin: 0;
-  }
-  :root:not([data-controls='bottom']) .screen > .back-btn:first-child { left: 204px; height: var(--btn-min); }
-  :root:not([data-controls='bottom']) .follow-top {
-    left: 204px; right: 112px; height: var(--btn-min); flex-wrap: nowrap; pointer-events: none;
+    position: fixed; top: 8px; left: 204px; right: 112px; z-index: 11; margin: 0; width: auto; height: var(--btn-min);
+    flex-wrap: nowrap; justify-content: center; pointer-events: none;
   }
   :root:not([data-controls='bottom']) .follow-top > * { pointer-events: auto; }
-  :root:not([data-controls='bottom']) .follow-top .progress { max-width: 560px; }
-  :root:not([data-controls='bottom']) .settings > .back-btn:first-child { left: 112px; }
-}
-@media (min-width: 900px) {
-  :root:not([data-controls='bottom']) .follow-top { width: auto; justify-content: center; }
   :root:not([data-controls='bottom']) .follow-top .progress { flex: 0 1 520px; margin: 0 auto; }
+  :root:not([data-controls='bottom']) .screen > .back-btn:first-child {
+    position: absolute; top: calc(var(--topbar-h) + 8px); left: 16px; min-width: 172px; height: var(--btn-min); margin: 0; padding: 0 12px;
+  }
+  :root:not([data-controls='bottom']) .settings > .back-btn:first-child { position: fixed; top: 8px; left: 112px; z-index: 11; min-width: 120px; }
+  /* 첫 줄은 뒤로 단추와 나란히 */
+  :root:not([data-controls='bottom']) .screen:not(.settings):has(> .back-btn:first-child) > .screen-title { min-height: var(--btn-min); padding-inline: 176px; }
+  /* 단추를 아래에 둔 화면: 뒤로와 진행 막대가 한 줄 */
+  :root[data-controls='bottom'] .follow { position: relative; }
+  :root[data-controls='bottom'] .follow > .back-btn:first-child { position: absolute; top: 0; left: 0; }
+  :root[data-controls='bottom'] .follow-top { min-height: var(--btn-min); padding-left: 190px; }
 }
 /* 신호등 점 (이모지 대신) */
 .light-dot { display: inline-block; width: 30px; height: 30px; border-radius: 50%; vertical-align: middle; flex: none;

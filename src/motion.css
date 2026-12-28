@@ -23,8 +23,6 @@ button:not(:disabled):active, a.real-link:active { scale: 0.93; }
 /* 맞히면: 별 + 조각이 진행 칸으로 */
 .choice { position: relative; }
 .fly-piece { position: fixed; left: 0; top: 0; z-index: 60; pointer-events: none; opacity: 0; }
-.piece-progress .slot.got.just { animation: slot-land 0.3s 0.52s ease-out backwards; }
-@keyframes slot-land { from { scale: 0.4; } 60% { scale: 1.25; } }
 
 /* 조각이 빈칸에 쏙 */
 .blank { position: relative; }

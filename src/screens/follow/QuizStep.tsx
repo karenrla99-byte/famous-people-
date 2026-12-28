@@ -2,6 +2,7 @@ import { Pic } from '../../components/Pic'
 import { useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { Art, ArtTile, personArt } from '../../components/Art'
 import { usePeople } from '../../lib/people'
+import { PuzzlePiece, PuzzleRow } from '../../components/PuzzleRow'
 import { ScreenTitle, SpeakButton } from '../../components/common'
 import type { Person } from '../../data/types'
 import { useSettings } from '../../lib/settings'
@@ -34,7 +35,7 @@ export function QuizStep({ person, onDone }: Props) {
   const [storyOpen, setStoryOpen] = useState(false)
   const [hintOpen, setHintOpen] = useState(false)
   const flyRef = useRef<HTMLDivElement>(null)
-  const slotRef = useRef<HTMLSpanElement>(null)
+  const slotRef = useRef<SVGGElement>(null)
   const rightRef = useRef<HTMLButtonElement>(null)
 
   // 맞히면 고른 보기에서 진행 칸으로 조각이 날아간다 (다음 단추는 기다리지 않고 바로 누를 수 있다)
@@ -81,30 +82,17 @@ export function QuizStep({ person, onDone }: Props) {
   return (
     <>
       <div className="q-tools">
-        <div className="piece-progress" aria-label={`조각 ${index + (solved ? 1 : 0)}개 얻음`}>
-          {person.quiz.map((_, i) => {
-            const got = i < index || (i === index && solved)
-            return (
-              <span key={i} ref={i === index ? slotRef : undefined} className={got ? (i === index ? 'slot got just' : 'slot got') : i === index ? 'slot now' : 'slot'} aria-hidden>
-                {got ? '✓' : i + 1}
-              </span>
-            )
-          })}
-        </div>
+        <PuzzleRow emojis={person.quiz.map((x) => x.pieceEmoji)} got={index + (solved ? 1 : 0)} now={index} nowRef={slotRef} />
         <button type="button" className="sub-btn" onClick={() => setStoryOpen(true)}>
           <Art name="follow" size={44} />
           이야기 다시 보기
-        </button>
-        <button type="button" className="sub-btn" onClick={() => setHintOpen(true)} disabled={solved}>
-          <Art name="invent" size={44} />
-          힌트
         </button>
       </div>
 
       <div className="q-head">
         <ArtTile name={q.slot} tint={SLOT_TINT[q.slot]} size={84} />
-        <ScreenTitle speech={`${index + 1}번 문제. ${q.question}`}>
-          <span className="q-num">{index + 1}번</span> {q.question}
+        <ScreenTitle speech={q.question}>
+          {q.question}
         </ScreenTitle>
       </div>
 
@@ -142,7 +130,9 @@ export function QuizStep({ person, onDone }: Props) {
 
       {solved && (
         <div className="fly-piece" ref={flyRef} aria-hidden>
-          <Art name="help-low" size={96} />
+          <svg viewBox="-4 -4 78 68" width={118} height={103}>
+            <PuzzlePiece i={index} total={person.quiz.length} emoji={q.pieceEmoji} />
+          </svg>
         </div>
       )}
       {solved && (
@@ -160,6 +150,13 @@ export function QuizStep({ person, onDone }: Props) {
             {index + 1 >= person.quiz.length ? '소개서 만들러 가기' : '다음 문제'}
           </button>
         </div>
+      )}
+
+      {!solved && (
+        <button type="button" className="sub-btn hint-fab" onClick={() => setHintOpen(true)}>
+          <Art name="invent" size={48} />
+          힌트
+        </button>
       )}
 
       {hintOpen && (

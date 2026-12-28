@@ -32,7 +32,10 @@ img.book-pic { display: block; object-fit: contain; background: #fff; }
 .story-modal { width: min(1200px, 96vw); max-width: none; max-height: 96vh; overflow: auto; padding: 16px 20px; display: flex; flex-direction: column; gap: 8px; }
 .story-modal .book-pic { height: max(180px, 46vh); }
 .story-modal > .sub-btn { align-self: flex-end; min-width: 140px; }
-.q-tools { display: flex; align-items: center; justify-content: center; gap: 20px; flex-wrap: wrap; }
+.q-tools { width: 100%; min-height: 80px; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 12px; }
+.q-tools .puzzle-row { grid-column: 2; }
+.q-tools .sub-btn { grid-column: 3; justify-self: end; }
+@media (max-width: 760px) { .q-tools { display: flex; flex-wrap: wrap; justify-content: center; } }
 .q-tools .sub-btn { min-width: 0; display: inline-flex; align-items: center; gap: 10px; font-size: 1.15rem; padding: 0 22px; }
 
 /* 설정: 문장마다 장면 그림 */
@@ -72,3 +75,10 @@ img.book-pic { display: block; object-fit: contain; background: #fff; }
 .hint-tip { display: flex; align-items: center; justify-content: center; gap: 14px; padding: 8px 18px; border-radius: 18px; background: var(--well, var(--c-yellow)); font-size: 1.3rem; font-weight: 700; }
 .hint-tip .choice-pic { width: 72px; height: 72px; object-fit: contain; }
 :root[data-contrast='high'] :is(.hint-tip, .choice .choice-pic, .great-choice .choice-pic) { background: #fff; color: #000; border-radius: 12px; }
+
+/* 뒤로 단추와 제목이 한 줄에 놓이도록 (그 아래부터 그림) */
+@media (min-width: 700px) {
+  .follow > .book .book-title { min-height: 80px; display: flex; align-items: center; justify-content: center; }
+  .follow > .book .book-pic { height: max(200px, min(50vh, 100vh - 460px)); }
+  :root[data-controls='bottom'] .follow > .book .book-title { min-height: 0; }
+}
