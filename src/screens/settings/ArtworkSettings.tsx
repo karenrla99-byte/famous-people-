@@ -1,3 +1,4 @@
+import { Pic } from '../../components/Pic'
 import { useEffect, useRef, useState } from 'react'
 import type { Person } from '../../data/types'
 import { usePeople } from '../../lib/people'
@@ -71,7 +72,7 @@ function ArtworkRow({ person }: { person: Person }) {
   return (
     <div className="art-row">
       <div className="art-thumb">
-        {art ? <img src={art.url} alt={`${person.name} 대표 그림`} /> : <span aria-hidden>{person.emoji}</span>}
+        {art ? <img src={art.url} alt={`${person.name} 대표 그림`} /> : <span aria-hidden><Pic e={person.emoji} /></span>}
       </div>
       <div className="art-body">
         <div className="art-name">
@@ -135,8 +136,8 @@ export function ArtworkSettings() {
     <section>
       <h2>대표 그림 (퍼즐·뒷장)</h2>
       <p className="set-note">
-        직접 그린 4:3 PNG (1600×1200px 이상)를 올려요. 그림이 있으면 퍼즐 단계가 나오고, 없으면 건너뛰어요. 그림은 이
-        브라우저에만 저장돼요.
+        처음 6명은 그림이 들어 있어요. 바꾸려면 직접 그린 4:3 PNG (1600×1200px 이상)를 올려요. 그림이 있으면 퍼즐 단계가 나오고, 없으면 건너뛰어요.
+        올린 그림은 이 브라우저에만 저장돼요. 지우면 처음 그림으로 돌아가요.
       </p>
       {people.map((p) => (
         <ArtworkRow key={p.id} person={p} />

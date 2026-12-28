@@ -1,3 +1,4 @@
+import { Pic } from '../Pic'
 import type { CSSProperties, ReactNode } from 'react'
 import { GROUPS } from '../../data/people'
 import { CHECK_MARKS, COLORS, fitSize, STICKER_SLOTS, type SheetRender, type StickerSlot } from '../../lib/sheets'
@@ -91,7 +92,7 @@ function Photo({ data, className }: { data: SheetRender; className?: string }) {
           <img src={data.photoUrl} alt={`${data.name} 사진`} />
         ) : (
           <span className="sp-photo-emoji" aria-hidden>
-            {data.emoji}
+            <Pic e={data.emoji} />
           </span>
         )}
       </div>
@@ -307,7 +308,7 @@ export function SheetBack({ data, colorIn = false }: { data: SheetRender; colorI
           <img src={src} alt={data.caption ?? `${data.name} 대표 그림`} />
         ) : (
           <span className="sp-photo-emoji" aria-hidden>
-            {data.emoji}
+            <Pic e={data.emoji} />
           </span>
         )}
       </div>

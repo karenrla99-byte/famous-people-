@@ -1,3 +1,4 @@
+import { Pic } from '../../components/Pic'
 import { useState } from 'react'
 import { ScreenTitle } from '../../components/common'
 import type { Person, PhotoCandidate } from '../../data/types'
@@ -21,7 +22,7 @@ export function PhotoStep({ person, candidates, onDone }: Props) {
       <>
         <ScreenTitle speech="사진이 아직 없어요. 사진 없이 넘어가요.">사진 고르기</ScreenTitle>
         <div className="coming-soon">
-          <span aria-hidden>{person.emoji}</span>
+          <span aria-hidden><Pic e={person.emoji} /></span>
           <p>사진이 아직 없어요.</p>
           <p className="coming-detail">선생님이 설정의 사진 보관함에 사진을 넣으면 여기에서 고를 수 있어요.</p>
         </div>

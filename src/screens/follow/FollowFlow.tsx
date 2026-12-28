@@ -1,3 +1,4 @@
+import { Pic } from '../../components/Pic'
 import { useEffect, useState } from 'react'
 import type { ArtName } from '../../components/Art'
 import { BackButton, Progress } from '../../components/common'
@@ -221,7 +222,7 @@ export function FollowFlow({ person, level, onExit, onHome }: Props) {
         <div className="modal-backdrop" role="dialog" aria-modal="true" aria-label="이어서 할까요?">
           <div className="modal resume-modal">
             <div className="resume-emoji" aria-hidden>
-              {person.emoji}
+              <Pic e={person.emoji} />
             </div>
             <h2>지난번에 하던 {person.name} 소개서가 있어요</h2>
             <p className="pin-message">

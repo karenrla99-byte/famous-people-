@@ -1,3 +1,4 @@
+import { builtinScene } from '../../data/pictures'
 import { useEffect, useRef, useState, type PointerEvent } from 'react'
 import { ArtTile, personArt, personTint, type ArtName, type Tint } from '../../components/Art'
 import { SpeakButton } from '../../components/common'
@@ -50,7 +51,7 @@ export function StoryStep({ person, doneLabel = '다 읽었어요', onNext }: Pr
   const last = page >= total - 1
   const line = person.story[page] ?? ''
   const [art, tint] = lineArt(person, page)
-  const scene = scenes[page]
+  const scene = scenes[page] ?? builtinScene(person.id, line)
 
   useEffect(() => {
     if (settings.speechMode === 'auto') say(page === 0 ? `${person.name} 이야기. ${line}` : line)

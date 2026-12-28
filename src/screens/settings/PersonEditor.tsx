@@ -1,3 +1,4 @@
+import { builtinScene } from '../../data/pictures'
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { BackButton } from '../../components/common'
 import { GROUPS } from '../../data/people'
@@ -35,10 +36,12 @@ function Field({ label, need, note, children }: { label: string; need?: boolean;
 }
 
 /** 문장 하나 + 장면 그림 */
-function SceneRow({ n, text, image, onText, onPasteLines, onImage, onRemove }: {
+function SceneRow({ n, text, image, base, onText, onPasteLines, onImage, onRemove }: {
   n: number
   text: string
   image: Blob | null
+  /** 앱에 들어 있는 그림 */
+  base?: string
   onText: (v: string) => void
   onPasteLines: (rows: string[]) => void
   onImage: (b: Blob | null) => void
@@ -68,7 +71,7 @@ function SceneRow({ n, text, image, onText, onPasteLines, onImage, onRemove }: {
   return (
     <li className="scene-row">
       <span className="scene-num">{n}</span>
-      {url && <img className="scene-thumb" src={url} alt={`${n}번 문장 장면 그림`} />}
+      {(url || base) && <img className="scene-thumb" src={url || base} alt={`${n}번 문장 장면 그림`} />}
       <input
         className="text-input"
         value={text}
@@ -82,7 +85,7 @@ function SceneRow({ n, text, image, onText, onPasteLines, onImage, onRemove }: {
         aria-label={`쉬운 글 ${n}번 문장`}
       />
       <button type="button" className="small-btn" onClick={() => file.current?.click()}>
-        {image ? '그림 바꾸기' : '그림 올리기'}
+        {image || base ? '그림 바꾸기' : '그림 올리기'}
       </button>
       {image && (
         <button type="button" className="small-btn" onClick={() => onImage(null)}>
@@ -251,6 +254,7 @@ export function PersonEditor({ person, newId, onSaved, onCancel }: Props) {
               n={i + 1}
               text={text}
               image={scenes[i] ?? null}
+              base={builtinScene(initial.id, text)}
               onText={(v) => editStory((r) => r.map((x, j) => (j === i ? { ...x, text: v } : x)))}
               onPasteLines={(ls) => editStory((r) => r.flatMap((x, j) => (j !== i ? [x] : [...(x.text.trim() ? [x] : []), ...ls.map((t) => ({ text: t, image: null }))])))}
               onImage={(b) => {

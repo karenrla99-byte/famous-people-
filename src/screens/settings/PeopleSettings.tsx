@@ -1,3 +1,4 @@
+import { Pic } from '../../components/Pic'
 import { GROUPS } from '../../data/people'
 import type { GroupId, Person } from '../../data/types'
 import { josa } from '../../lib/josa'
@@ -83,7 +84,7 @@ export function PeopleSettings({ photos, onEdit, onPhotos }: Props) {
                 {on ? '' : ''}
               </button>
               <span className="people-emoji" aria-hidden>
-                {p.emoji}
+                <Pic e={p.emoji} />
               </span>
               <span className="people-main">
                 <span className="people-name">

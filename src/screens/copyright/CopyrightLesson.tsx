@@ -1,3 +1,4 @@
+import { LessonPic } from '../../components/Pic'
 import { useMemo, useState } from 'react'
 import { BackButton, ScreenTitle, SpeakButton } from '../../components/common'
 import { CARDS, LESSON_QUIZ, PROMISES, type LessonCard } from '../../data/copyright'
@@ -99,7 +100,7 @@ function QuizView({ index, onNext }: { index: number; onNext: () => void }) {
           <span aria-hidden></span> 다시 골라 볼까요? <b>{card.key}</b>
           <SpeakButton text={card.key} />
           <button type="button" className="small-btn" onClick={() => setPeek(true)}>
-            {card.emoji} {card.id}번 카드 다시 보기
+            <LessonPic id={card.id} e={card.emoji} /> {card.id}번 카드 다시 보기
           </button>
         </div>
       )}
@@ -123,7 +124,7 @@ function QuizView({ index, onNext }: { index: number; onNext: () => void }) {
         <div className="modal-backdrop" onClick={() => setPeek(false)}>
           <div className="modal lesson-peek" role="dialog" aria-label={`${card.id}번 카드`} onClick={(e) => e.stopPropagation()}>
             <h2>
-              {card.emoji} {card.id}번 카드 · {card.title}
+              <LessonPic id={card.id} e={card.emoji} /> {card.id}번 카드 · {card.title}
             </h2>
             <CardBody card={card} />
             <button type="button" className="next-btn" onClick={() => setPeek(false)}>
@@ -159,7 +160,7 @@ export function CopyrightLesson({ onHome }: { onHome: () => void }) {
     body = (
       <>
         <ScreenTitle speech={cardSpeech(card)}>
-          <span className="q-num">{card.id}</span> <span aria-hidden>{card.emoji}</span> {card.title}
+          <span className="q-num">{card.id}</span> <span aria-hidden><LessonPic id={card.id} e={card.emoji} /></span> {card.title}
         </ScreenTitle>
         <CardBody card={card} />
         <div className="btn-pair">

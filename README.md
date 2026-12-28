@@ -44,3 +44,9 @@ Vercel 배포: 이 저장소를 그대로 연결 (Root Directory는 비워 둠, 
 
 ---
 © 2026 특수교사 은티 · @special_eun_t
+
+## 그림 넣기
+
+- 원본은 `그림-에셋/`, 앱이 쓰는 그림은 `src/assets/pictures/`(WebP)예요.
+- 원본을 바꾸거나 빈 캔버스를 채운 뒤 `python3 scripts/pictures.py`를 실행하면 앱 그림이 새로 만들어져요. (Pillow 필요, 빈 캔버스는 건너뜀)
+- 이야기 장면은 `src/data/people.ts`의 문장 순서와 짝이에요. 설정에서 문장을 고치면 그 문장의 기본 그림은 나오지 않아요.

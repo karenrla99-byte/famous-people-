@@ -1,3 +1,4 @@
+import { Pic } from '../../components/Pic'
 import { useMemo, useState } from 'react'
 import { ScreenTitle, SpeakButton } from '../../components/common'
 import { VoiceTextInput } from '../../components/VoiceTextInput'
@@ -87,7 +88,7 @@ export function FillStep({ person, level, initial, onDone }: Props) {
       <>
         {level === 'low' && (
           <span className="piece-emoji" aria-hidden>
-            {q.pieceEmoji}
+            <Pic e={q.pieceEmoji} />
           </span>
         )}
         <span>{q.pieceText}</span>

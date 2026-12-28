@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { getArtwork } from './artwork'
+import { defaultArtwork, getArtwork } from './artwork'
 import { usePeople } from './people'
 import type { SavedSheet, SheetRender } from './sheets'
 
@@ -22,7 +22,10 @@ export function useSavedRenders(sheets: SavedSheet[]): Map<string, SheetRender> 
         const rec = await getArtwork(id)
         const person = people.find((p) => p.id === id)
         if (rec) art.set(id, { url: url(rec.image), lineArtUrl: rec.lineArt ? url(rec.lineArt) : undefined, caption: rec.caption })
-        else if (person?.artwork) art.set(id, { url: person.artwork.file, lineArtUrl: person.artwork.lineArt, caption: person.artwork.caption })
+        else {
+          const base = person && defaultArtwork(person)
+          if (base) art.set(id, base)
+        }
       }
       const m = new Map<string, SheetRender>()
       for (const s of sheets) {

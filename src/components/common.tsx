@@ -1,3 +1,4 @@
+import { Pic } from './Pic'
 import { useEffect, useState, type ReactNode } from 'react'
 import { useSettings } from '../lib/settings'
 import { Art, type ArtName } from './Art'
@@ -62,7 +63,7 @@ export function BigButton({ emoji, icon, label, sub, onClick, color = 'yellow', 
     <div className={`big-btn-wrap color-${color}${selected ? ' selected' : ''}${icon ? ' with-art' : ''}${wide ? ' wide' : ''}`}>
       <button type="button" className="big-btn" onClick={onClick} aria-pressed={selected}>
         {icon}
-        {!icon && emoji && <span className="big-btn-emoji" aria-hidden>{emoji}</span>}
+        {!icon && emoji && <span className="big-btn-emoji" aria-hidden><Pic e={emoji} /></span>}
         <span className="big-btn-text">
           <span className="big-btn-label">{label}</span>
           {sub && <span className="big-btn-sub">{sub}</span>}

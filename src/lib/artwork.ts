@@ -1,3 +1,4 @@
+import { builtinArtwork } from '../data/pictures'
 import { useEffect, useState } from 'react'
 import type { Person } from '../data/types'
 import { idbDelete, idbGet, idbPut } from './db'
@@ -60,6 +61,12 @@ export function readImageSize(blob: Blob): Promise<{ width: number; height: numb
   })
 }
 
+/** 선생님이 올린 그림이 없을 때 쓰는 그림 */
+export function defaultArtwork(person: Person): ResolvedArtwork | null {
+  if (person.artwork) return { url: person.artwork.file, lineArtUrl: person.artwork.lineArt, caption: person.artwork.caption }
+  return builtinArtwork(person.id) ?? null
+}
+
 /**
  * 인물의 대표 그림: 선생님이 올린 그림이 먼저, 없으면 데이터에 들어 있는 그림.
  * undefined = 읽는 중, null = 그림 없음
@@ -90,10 +97,8 @@ export function useArtwork(person: Person): ResolvedArtwork | null | undefined {
           urls.push(lineArtUrl)
         }
         setState({ url, lineArtUrl, caption: rec.caption || `${person.name}의 대표 그림` })
-      } else if (person.artwork) {
-        setState({ url: person.artwork.file, lineArtUrl: person.artwork.lineArt, caption: person.artwork.caption })
       } else {
-        setState(null)
+        setState(defaultArtwork(person))
       }
     })
     return () => {

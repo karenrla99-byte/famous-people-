@@ -1,3 +1,4 @@
+import { Pic } from '../../components/Pic'
 import { useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { Art, ArtTile, personArt } from '../../components/Art'
 import { usePeople } from '../../lib/people'
@@ -140,7 +141,7 @@ export function QuizStep({ person, onDone }: Props) {
           <div>
             <div className="got-title">딩동댕! 조각을 얻었어요</div>
             <div className="piece-chip">
-              <span aria-hidden>{q.pieceEmoji}</span> {q.pieceText}
+              <span aria-hidden><Pic e={q.pieceEmoji} /></span> {q.pieceText}
             </div>
           </div>
           <button type="button" className="next-btn" onClick={next}>

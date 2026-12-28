@@ -1,3 +1,4 @@
+import { Pic } from '../../components/Pic'
 import { useMemo, useState } from 'react'
 import { BigButton, ScreenTitle, SpeakButton } from '../../components/common'
 import { VoiceTextInput } from '../../components/VoiceTextInput'
@@ -26,7 +27,7 @@ export function NarrowStep({
   return (
     <>
       <ScreenTitle speech={`${topic.label}을 찾아요. 더 좁혀 볼까요? 언제 사람인지, 어디 사람인지 골라요.`}>
-        <span aria-hidden>{topic.emoji}</span> {topic.label} — 더 좁혀 볼까요?
+        <span aria-hidden><Pic e={topic.emoji} /></span> {topic.label} — 더 좁혀 볼까요?
       </ScreenTitle>
       <h2 className="narrow-q">언제 사람이에요?</h2>
       <div className="btn-row">
@@ -98,7 +99,7 @@ function WordBoard({ words, emojiOf }: { words: string[]; emojiOf: (w: string) =
       <ul className="word-board-list">
         {words.map((w) => (
           <li key={w}>
-            <span aria-hidden>{emojiOf(w)}</span>
+            <span aria-hidden><Pic e={emojiOf(w)} /></span>
             {w}
           </li>
         ))}
@@ -197,7 +198,7 @@ export function WordsStep({
               <button type="button" className={words.includes(w) ? 'word-card used' : 'word-card'} disabled={words.includes(w)} onClick={() => add(w)}>
                 {level === 'low' && (
                   <span className="word-emoji" aria-hidden>
-                    {emojiOf(w)}
+                    <Pic e={emojiOf(w)} />
                   </span>
                 )}
                 {w}

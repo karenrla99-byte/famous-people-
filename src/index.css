@@ -285,3 +285,7 @@ h1, h2 { margin: 0; }
 .dc-taptap { display: flex; gap: 12px; flex-wrap: wrap; }
 .dc-log { font-weight: 700; min-height: 1.5em; }
 .dc-item > .small-btn { align-self: flex-start; }
+
+/* 이모지 자리에 들어가는 작은 그림 */
+img.pic { width: 1.25em; height: 1.25em; object-fit: contain; vertical-align: -0.28em; }
+.art-thumb img.pic { width: 1.25em; height: 1.25em; object-fit: contain; }
