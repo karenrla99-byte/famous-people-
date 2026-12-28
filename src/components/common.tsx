@@ -123,7 +123,7 @@ export function FullscreenButton() {
   )
 }
 
-/** 진행 막대: 단계 이름 + 몇 번째인지 (단계 목록 대신) */
+/** 진행 막대: 단계 이름 + 막대 (숫자는 보이지 않게) */
 export function Progress({ index, total, label, art }: { index: number; total: number; label: string; art?: ArtName }) {
   const pct = Math.round(((index + 1) / total) * 100)
   return (
@@ -132,9 +132,6 @@ export function Progress({ index, total, label, art }: { index: number; total: n
         <span className="progress-label">
           {art && <Art name={art} size={34} />}
           {label}
-        </span>
-        <span className="progress-count">
-          {index + 1} / {total}
         </span>
       </div>
       <div className="progress-track">
