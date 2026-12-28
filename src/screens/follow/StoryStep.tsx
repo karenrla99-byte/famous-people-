@@ -29,6 +29,13 @@ function lineArt(person: Person, i: number): [ArtName, Tint] {
   return hit ? [hit[1], hit[2]] : ['deed', 'sun']
 }
 
+/** 이야기 한 장의 그림: 올린 그림 → 앱에 들어 있는 그림 → 문장에 어울리는 그림 */
+export function ScenePic({ person, page }: { person: Person; page: number }) {
+  const scene = useScenes(person.id)[page] ?? builtinScene(person.id, person.story[page] ?? '')
+  const [art, tint] = lineArt(person, page)
+  return scene ? <img className="book-pic" src={scene} alt="" draggable={false} /> : <ArtTile name={art} tint={tint} className="book-pic" />
+}
+
 /** 이만큼 옆으로 밀면 넘어간다 */
 const SWIPE = 60
 
@@ -42,7 +49,6 @@ interface Props {
 /** 이야기 그림책: 한 장에 한 문장. 옆으로 밀거나 [이전]·[다음]으로 넘긴다 */
 export function StoryStep({ person, doneLabel = '다 읽었어요', onNext }: Props) {
   const { settings, say } = useSettings()
-  const scenes = useScenes(person.id)
   const [{ page, dir }, setView] = useState({ page: 0, dir: 0 })
   const start = useRef<{ x: number; y: number; id: number } | null>(null)
   const pageRef = useRef<HTMLDivElement>(null)
@@ -50,8 +56,6 @@ export function StoryStep({ person, doneLabel = '다 읽었어요', onNext }: Pr
   const total = person.story.length
   const last = page >= total - 1
   const line = person.story[page] ?? ''
-  const [art, tint] = lineArt(person, page)
-  const scene = scenes[page] ?? builtinScene(person.id, line)
 
   useEffect(() => {
     if (settings.speechMode === 'auto') say(page === 0 ? `${person.name} 이야기. ${line}` : line)
@@ -102,11 +106,7 @@ export function StoryStep({ person, doneLabel = '다 읽었어요', onNext }: Pr
       </button>
       <div className="book-page" ref={pageRef} {...swipe}>
         <div key={page} className={`book-sheet${dir > 0 ? ' from-right' : dir < 0 ? ' from-left' : ''}`}>
-          {scene ? (
-            <img className="book-pic" src={scene} alt="" draggable={false} />
-          ) : (
-            <ArtTile name={art} tint={tint} className="book-pic" />
-          )}
+          <ScenePic person={person} page={page} />
           <div className="book-line">
             <p>{line}</p>
             <SpeakButton text={line} />

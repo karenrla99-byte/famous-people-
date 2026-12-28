@@ -6,6 +6,7 @@ import type { HelpLevel, Person, QuizItem, QuizSlot } from '../../data/types'
 import { useSettings } from '../../lib/settings'
 import { josa } from '../../lib/josa'
 import { Sparkles } from '../../components/Sparkles'
+import { allHavePics, ChoicePic } from '../../components/ChoicePic'
 import { shuffle } from '../../lib/shuffle'
 import { useDrag } from '../../lib/useDrag'
 import { SHEET_SLOTS, type SheetAnswers } from './types'
@@ -38,6 +39,17 @@ export function FillStep({ person, level, initial, onDone }: Props) {
 
   const tray = useMemo(() => shuffle(PIECE_SLOTS.filter((s) => quizBySlot.has(s))), [quizBySlot])
   const writing = level === 'high'
+  const left = tray.filter((s) => !answers[s])
+
+  const greats = person.greatChoices
+  const greatPics = allHavePics(greats)
+  const greatOf = (id: string) => (id.startsWith('great:') ? greats[Number(id.slice(6))] : undefined)
+  const pickGreat = (g: string) => {
+    setAnswers((a) => ({ ...a, great: g }))
+    setLanded('great')
+    setMessage('')
+    say(g)
+  }
 
   const place = (piece: QuizSlot, slot: QuizSlot) => {
     const q = quizBySlot.get(piece)
@@ -58,9 +70,16 @@ export function FillStep({ person, level, initial, onDone }: Props) {
 
   const { ghost, overSlot, bind } = useDrag(
     (id, slot) => {
+      const g = greatOf(id)
+      if (g) {
+        if (slot === 'great') pickGreat(g)
+        return
+      }
       if (slot && PIECE_SLOTS.includes(slot as QuizSlot)) place(id as QuizSlot, slot as QuizSlot)
     },
     (id) => {
+      const g = greatOf(id)
+      if (g) return pickGreat(g)
       const next = selected === id ? null : (id as QuizSlot)
       setSelected(next)
       setMessage(next ? '이제 넣을 칸을 눌러요.' : '')
@@ -73,7 +92,7 @@ export function FillStep({ person, level, initial, onDone }: Props) {
     if (answers[slot]) return
     if (selected) place(selected, slot)
     else {
-      const msg = '먼저 아래에서 조각을 눌러요.'
+      const msg = slot === 'great' && left.length === 0 ? '멋진 점을 하나 골라요.' : '먼저 조각을 눌러요.'
       setMessage(msg)
       say(msg)
     }
@@ -95,6 +114,13 @@ export function FillStep({ person, level, initial, onDone }: Props) {
       </>
     )
   }
+
+  const greatLabel = (g: string) => (
+    <>
+      {greatPics && <ChoicePic text={g} />}
+      <span>{g}</span>
+    </>
+  )
 
   const renderBlank = (slot: QuizSlot) => {
     const filled = answers[slot]
@@ -123,7 +149,6 @@ export function FillStep({ person, level, initial, onDone }: Props) {
         </div>
       )
     }
-    if (slot === 'great') return null
     return (
       <button
         type="button"
@@ -132,7 +157,7 @@ export function FillStep({ person, level, initial, onDone }: Props) {
         onClick={() => tapSlot(slot)}
         aria-label={filled ? filled : `${SHEET_SLOTS.find((s) => s.slot === slot)?.label} 빈칸`}
       >
-        {filled ? pieceLabel(slot) : <span className="blank-q">?</span>}
+        {filled ? slot === 'great' ? greatLabel(filled) : pieceLabel(slot) : <span className="blank-q">?</span>}
         {landed === slot && <Sparkles />}
       </button>
     )
@@ -141,11 +166,12 @@ export function FillStep({ person, level, initial, onDone }: Props) {
   return (
     <>
       <ScreenTitle
-        speech={writing ? '소개서를 써요. 빈칸에 직접 써요.' : '소개서를 채워요. 조각을 끌어서 빈칸에 넣어요. 조각을 누르고 빈칸을 눌러도 돼요.'}
+        speech={writing ? '소개서를 써요. 빈칸에 직접 써요.' : '소개서를 채워요. 오른쪽 조각을 끌어서 왼쪽 빈칸에 넣어요. 조각을 누르고 빈칸을 눌러도 돼요.'}
       >
         소개서를 채워요
       </ScreenTitle>
 
+      <div className={writing ? 'fill-wrap writing' : 'fill-wrap'}>
       <div className="sheet">
         <div className="sheet-kicker">우리나라를 빛낸 인물</div>
         <div className="sheet-row sheet-name">
@@ -164,67 +190,57 @@ export function FillStep({ person, level, initial, onDone }: Props) {
         ))}
         <div className="sheet-row sheet-great">
           <span className="sheet-label">내가 생각하는 멋진 점</span>
-          {writing ? (
-            renderBlank('great')
-          ) : (
-            <div className="great-choices">
-              {person.greatChoices.map((g) => (
-                <div key={g} className="choice-wrap">
-                  <button
-                    type="button"
-                    className={answers.great === g ? 'great-choice on' : 'great-choice'}
-                    onClick={() => {
-                      setText('great', g)
-                      say(g)
-                    }}
-                    aria-pressed={answers.great === g}
-                  >
-                    {answers.great === g ? '' : ''}
-                    {g}
-                  </button>
-                </div>
-              ))}
-            </div>
-          )}
+          {renderBlank('great')}
         </div>
       </div>
 
-      {message && (
-        <div className="hint-box" role="status">
-          <span aria-hidden></span> {message}
-        </div>
-      )}
-
-      {!writing && (
-        <div className="tray" aria-label="조각 상자">
-          {tray.filter((s) => !answers[s]).length === 0 ? (
-            <span className="tray-empty">조각을 다 넣었어요!</span>
-          ) : (
-            tray
-              .filter((s) => !answers[s])
-              .map((s) => (
-                <button
-                  key={s}
-                  type="button"
-                  className={`piece${selected === s ? ' selected' : ''}${ghost?.id === s ? ' lifting' : ''}`}
-                  {...bind(s)}
-                >
-                  {pieceLabel(s)}
-                </button>
-              ))
-          )}
-        </div>
-      )}
+      <div className="fill-side">
+        {!writing && (
+          <div className="tray" aria-label="조각 상자">
+            <div className="tray-title">{left.length ? '조각을 왼쪽 빈칸에 넣어요' : '멋진 점을 골라요'}</div>
+            {left.length
+              ? left.map((s) => (
+                  <button
+                    key={s}
+                    type="button"
+                    className={`piece${selected === s ? ' selected' : ''}${ghost?.id === s ? ' lifting' : ''}`}
+                    {...bind(s)}
+                  >
+                    {pieceLabel(s)}
+                  </button>
+                ))
+              : greats.map((g, i) => (
+                  <button
+                    key={g}
+                    type="button"
+                    className={answers.great === g ? 'great-choice on' : 'great-choice'}
+                    aria-pressed={answers.great === g}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') pickGreat(g)
+                    }}
+                    {...bind(`great:${i}`)}
+                  >
+                    {greatLabel(g)}
+                  </button>
+                ))}
+          </div>
+        )}
+        {message && (
+          <div className="hint-box" role="status">
+            {message}
+          </div>
+        )}
+        <button type="button" className="next-btn" disabled={!allDone} onClick={() => onDone(answers)}>
+          {allDone ? '다 채웠어요' : '빈칸을 모두 채워요'}
+        </button>
+      </div>
+      </div>
 
       {ghost && (
         <div className="piece ghost" style={{ left: ghost.x, top: ghost.y }} aria-hidden>
-          {pieceLabel(ghost.id as QuizSlot)}
+          {greatOf(ghost.id) ? greatLabel(greatOf(ghost.id)!) : pieceLabel(ghost.id as QuizSlot)}
         </div>
       )}
-
-      <button type="button" className="next-btn" disabled={!allDone} onClick={() => onDone(answers)}>
-        {allDone ? '다 채웠어요' : '빈칸을 모두 채워요'}
-      </button>
     </>
   )
 }

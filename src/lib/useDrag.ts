@@ -11,7 +11,7 @@ interface Start {
   x: number
   y: number
   moved: boolean
-  /** 아래쪽 자동 스크롤: 조각 상자(화면 아래)를 한 번 벗어난 뒤에만 */
+  /** 아래쪽 자동 스크롤: 화면 아래쪽에서 집었으면 한 번 벗어난 뒤에만 */
   armedDown: boolean
 }
 
@@ -53,10 +53,10 @@ export function useDrag(
       if (!s || s.id !== id) return
       if (!s.moved && Math.hypot(e.clientX - s.x, e.clientY - s.y) > MOVE_THRESHOLD) s.moved = true
       if (s.moved) {
-        // 화면 위·아래 가장자리로 끌면 스크롤 (조각 상자에 가린 빈칸도 닿게)
+        // 화면 위·아래 가장자리로 끌면 스크롤 (화면 밖 빈칸도 닿게)
         if (autoScroll) {
           const top = 140
-          const bottom = window.innerHeight - 260
+          const bottom = window.innerHeight - 110
           if (e.clientY < bottom) s.armedDown = true
           if (e.clientY < top) window.scrollBy(0, -18)
           else if (s.armedDown && e.clientY > bottom) window.scrollBy(0, 18)

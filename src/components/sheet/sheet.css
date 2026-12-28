@@ -9,15 +9,10 @@
   -webkit-print-color-adjust: exact; print-color-adjust: exact;
 }
 .sp-frame { box-sizing: border-box; height: 100%; padding: 18px 26px; display: flex; flex-direction: column; border-radius: 14px; background: #fff; }
-.sp-copy { position: absolute; left: 0; right: 0; bottom: 12px; text-align: center; font-size: 12px; color: #777; }
+.sp-copy { position: absolute; left: 0; right: 0; bottom: 12px; z-index: 3; text-align: center; font-size: 12px; color: #777; }
 
-.sp-sticker { position: absolute; width: 56px; height: 56px; z-index: 2; }
-.sp-sticker.slot-tl { left: 6px; top: 6px; }
-.sp-sticker.slot-tr { right: 6px; top: 6px; }
-.sp-sticker.slot-ml { left: 2px; top: calc(50% - 28px); width: 44px; height: 44px; }
-.sp-sticker.slot-mr { right: 2px; top: calc(50% - 28px); width: 44px; height: 44px; }
-.sp-sticker.slot-bl { left: 6px; bottom: 6px; }
-.sp-sticker.slot-br { right: 6px; bottom: 6px; }
+.sp-sticker { position: absolute; z-index: 2; }
+.sp-sticker svg { display: block; width: 100%; height: 100%; }
 
 .sp-body { flex: 1; min-height: 0; display: flex; gap: 26px; }
 .sp-photo { flex: 0 0 31%; margin: 0; display: flex; flex-direction: column; gap: 6px; min-height: 0; }

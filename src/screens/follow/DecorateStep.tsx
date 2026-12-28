@@ -1,16 +1,19 @@
 import { useEffect, useRef, useState } from 'react'
 import { ScreenTitle } from '../../components/common'
 import { Scaled, SheetBack, SheetFront } from '../../components/sheet/SheetView'
+import { StickerLayer } from './StickerLayer'
 import { STICKERS, stickerById } from '../../components/sheet/stickers'
 import {
   COLORS,
   sheetHasBack,
-  STICKER_SLOTS,
+  placedStickers,
+  STICKER_LIMIT,
   type BorderId,
   type ColorId,
   type SheetDecor,
   type SheetRender,
-  type StickerSlot,
+  type PlacedSticker,
+  type SheetSide,
   type TemplateId,
 } from '../../lib/sheets'
 import { useSettings } from '../../lib/settings'
@@ -28,9 +31,6 @@ const BORDERS: { id: BorderId; name: string; icon: string }[] = [
   { id: 'laurel', name: '월계관', icon: '' },
 ]
 
-/** 스티커는 이 순서대로 빈 자리에 붙는다 */
-const FILL_ORDER: StickerSlot[] = ['tr', 'tl', 'br', 'bl', 'mr', 'ml']
-
 interface Props {
   render: SheetRender
   decor: SheetDecor
@@ -40,18 +40,22 @@ interface Props {
 
 export function DecorateStep({ render, decor, onChange, onDone }: Props) {
   const { say } = useSettings()
-  const [side, setSide] = useState<'front' | 'back'>('front')
+  const [side, setSide] = useState<SheetSide>('front')
+  const [picked, setPicked] = useState<string | null>(null)
+  /** 끄는 동안의 모습 (손을 떼면 저장) */
+  const [live, setLive] = useState<PlacedSticker[] | null>(null)
   const [message, setMessage] = useState('')
   const wrapRef = useRef<HTMLDivElement>(null)
   const [previewW, setPreviewW] = useState(640)
   const hasBack = sheetHasBack(render)
-  const data: SheetRender = { ...render, decor }
+  const stickers = live ?? placedStickers(decor)
+  const data: SheetRender = { ...render, decor: { ...decor, stickers } }
 
   useEffect(() => {
     const measure = () => {
       const w = wrapRef.current?.clientWidth ?? 1000
       const byWidth = w > 1000 ? w - 400 : w
-      const byHeight = ((window.innerHeight - 320) * 1122) / 793
+      const byHeight = ((window.innerHeight - 410) * 1122) / 793
       setPreviewW(Math.floor(Math.max(300, Math.min(byWidth, byHeight, 760))))
     }
     measure()
@@ -62,35 +66,23 @@ export function DecorateStep({ render, decor, onChange, onDone }: Props) {
   const set = (patch: Partial<SheetDecor>) => onChange({ ...decor, ...patch })
 
   const addSticker = (id: string) => {
-    const free = FILL_ORDER.find((s) => !decor.stickers[s])
-    const st = stickerById(id)
-    if (!free) {
-      const msg = '스티커 자리가 꽉 찼어요. 붙인 스티커를 누르면 떼어져요.'
+    if (stickers.length >= STICKER_LIMIT) {
+      const msg = `스티커는 ${STICKER_LIMIT}개까지 붙일 수 있어요. 필요 없는 스티커를 떼어요.`
       setMessage(msg)
       say(msg)
       return
     }
-    set({ stickers: { ...decor.stickers, [free]: id } })
+    // 가운데 가까이에 조금씩 비켜서 붙는다
+    const n = stickers.filter((s) => s.side === side).length % 6
+    const key = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`
+    set({ stickers: [...stickers, { key, id, side, x: 430 + n * 55, y: 330 + n * 35, size: 130 }] })
+    setPicked(key)
     setMessage('')
-    say(`${st?.name} 스티커를 붙였어요.`)
+    say(`${stickerById(id)?.name} 스티커를 붙였어요. 끌어서 옮겨요.`)
   }
-
-  const removeSticker = (slot: StickerSlot) => {
-    const next = { ...decor.stickers }
-    delete next[slot]
-    set({ stickers: next })
-    say('스티커를 뗐어요.')
-  }
-
-  const scale = previewW / 1122
-  // 미리보기 위 스티커 자리 (떼기 버튼)
-  const slotPos: Record<StickerSlot, React.CSSProperties> = {
-    tl: { left: 6, top: 6 },
-    tr: { right: 6, top: 6 },
-    ml: { left: 2, top: 793 / 2 - 28 },
-    mr: { right: 2, top: 793 / 2 - 28 },
-    bl: { left: 6, bottom: 6 },
-    br: { right: 6, bottom: 6 },
+  const turnTo = (s: SheetSide) => {
+    setSide(s)
+    setPicked(null)
   }
 
   return (
@@ -101,44 +93,42 @@ export function DecorateStep({ render, decor, onChange, onDone }: Props) {
         <div className="deco-preview">
           {hasBack && (
             <div className="seg side-seg">
-              <button type="button" className={side === 'front' ? 'on' : ''} onClick={() => setSide('front')}>
+              <button type="button" className={side === 'front' ? 'on' : ''} onClick={() => turnTo('front')}>
                 앞장
               </button>
-              <button type="button" className={side === 'back' ? 'on' : ''} onClick={() => setSide('back')}>
+              <button type="button" className={side === 'back' ? 'on' : ''} onClick={() => turnTo('back')}>
                 뒷장
               </button>
             </div>
           )}
-          <div className="deco-stage" style={{ width: previewW }}>
+          <StickerLayer
+            width={previewW}
+            side={side}
+            stickers={stickers}
+            picked={picked}
+            onPick={setPicked}
+            onLive={setLive}
+            onCommit={(next) => {
+              setLive(null)
+              set({ stickers: next })
+            }}
+          >
             <Scaled width={previewW}>{side === 'front' ? <SheetFront data={data} /> : <SheetBack data={data} />}</Scaled>
-            {STICKER_SLOTS.filter((s) => decor.stickers[s]).map((s) => {
-              const pos = slotPos[s]
-              const px = (v: number | undefined) => (v === undefined ? undefined : v * scale)
-              return (
-                <button
-                  key={s}
-                  type="button"
-                  className="deco-remove"
-                  aria-label="스티커 떼기"
-                  title="눌러서 떼기"
-                  onClick={() => removeSticker(s)}
-                  style={{
-                    left: px(pos.left as number),
-                    right: px(pos.right as number),
-                    top: px(pos.top as number),
-                    bottom: px(pos.bottom as number),
-                    width: Math.max(48, 56 * scale),
-                    height: Math.max(48, 56 * scale),
-                  }}
-                >
-                  
-                </button>
-              )
-            })}
-          </div>
+          </StickerLayer>
         </div>
 
         <div className="deco-panel">
+          <div className="deco-group">
+            <div className="deco-label">스티커 (누르면 붙어요)</div>
+            <div className="sticker-grid">
+              {STICKERS.map((st) => (
+                <button key={st.id} type="button" className="sticker-btn" onClick={() => addSticker(st.id)} aria-label={`${st.name} 스티커`} title={st.name}>
+                  {st.svg}
+                </button>
+              ))}
+            </div>
+          </div>
+
           <div className="deco-group">
             <div className="deco-label">틀</div>
             <div className="deco-row">
@@ -196,17 +186,6 @@ export function DecorateStep({ render, decor, onChange, onDone }: Props) {
                 >
                   <span aria-hidden>{b.icon}</span>
                   {b.name}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          <div className="deco-group">
-            <div className="deco-label">스티커 (누르면 붙어요)</div>
-            <div className="sticker-grid">
-              {STICKERS.map((st) => (
-                <button key={st.id} type="button" className="sticker-btn" onClick={() => addSticker(st.id)} aria-label={`${st.name} 스티커`} title={st.name}>
-                  {st.svg}
                 </button>
               ))}
             </div>

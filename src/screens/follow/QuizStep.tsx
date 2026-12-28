@@ -9,6 +9,8 @@ import { shuffle } from '../../lib/shuffle'
 import { Sparkles } from '../../components/Sparkles'
 import { flyTo } from '../../lib/motion'
 import { stopSpeaking } from '../../lib/speech'
+import { allHavePics, ChoicePic } from '../../components/ChoicePic'
+import { HintPopup } from './HintPopup'
 import { StoryStep } from './StoryStep'
 
 interface Props {
@@ -30,6 +32,7 @@ export function QuizStep({ person, onDone }: Props) {
   const [tried, setTried] = useState<string[]>([])
   const [solved, setSolved] = useState(false)
   const [storyOpen, setStoryOpen] = useState(false)
+  const [hintOpen, setHintOpen] = useState(false)
   const flyRef = useRef<HTMLDivElement>(null)
   const slotRef = useRef<HTMLSpanElement>(null)
   const rightRef = useRef<HTMLButtonElement>(null)
@@ -48,6 +51,8 @@ export function QuizStep({ person, onDone }: Props) {
 
   const q = person.quiz[index]
   const choices = useMemo(() => shuffle(q.choices), [q])
+  const isPerson = (c: string) => people.some((p) => p.name === c)
+  const pics = !choices.some(isPerson) && allHavePics(choices)
   const showHint = tried.length > 0 && !solved
 
   const pick = (c: string) => {
@@ -57,7 +62,9 @@ export function QuizStep({ person, onDone }: Props) {
       say(`딩동댕! ${q.answer}. 조각을 얻었어요.`)
     } else {
       setTried([...tried, c])
-      say(`다시 골라 볼까요? 힌트. ${q.hint}`)
+      // 두 번째로 틀리면 힌트 창이 저절로 열린다 (창이 스스로 읽어 준다)
+      if (tried.length + 1 >= 2) setHintOpen(true)
+      else say(`다시 골라 볼까요? 힌트. ${q.hint}`)
     }
   }
 
@@ -88,6 +95,10 @@ export function QuizStep({ person, onDone }: Props) {
           <Art name="follow" size={44} />
           이야기 다시 보기
         </button>
+        <button type="button" className="sub-btn" onClick={() => setHintOpen(true)} disabled={solved}>
+          <Art name="invent" size={44} />
+          힌트
+        </button>
       </div>
 
       <div className="q-head">
@@ -112,6 +123,7 @@ export function QuizStep({ person, onDone }: Props) {
                 disabled={solved && !right}
               >
                 {who && <ArtTile name={personArt(who)} tint="lime" size={96} className="choice-art" />}
+                {pics && <ChoicePic text={c} />}
                 <span>{c}</span>
                 {right && <Sparkles />}
               </button>
@@ -150,6 +162,16 @@ export function QuizStep({ person, onDone }: Props) {
         </div>
       )}
 
+      {hintOpen && (
+        <HintPopup
+          person={person}
+          q={q}
+          onClose={() => {
+            stopSpeaking()
+            setHintOpen(false)
+          }}
+        />
+      )}
       {storyOpen && (
         <div className="modal-backdrop">
           <div className="modal story-modal" role="dialog" aria-modal="true" aria-label={`${person.name} 이야기 다시 보기`}>

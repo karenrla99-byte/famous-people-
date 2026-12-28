@@ -60,3 +60,15 @@ img.book-pic { display: block; object-fit: contain; background: #fff; }
 .word-type .voice-input, .word-type .voice-input input { min-width: 0; }
 :root[data-contrast='high'] .query-block { color: #fff; border: 2px solid #fff; }
 :root[data-contrast='high'] .next-btn:not(:disabled) { color: #000; }
+
+/* 보기 그림 */
+.choice .choice-pic { width: 112px; height: 112px; object-fit: contain; flex: none; }
+.choice.tried .choice-pic { filter: grayscale(0.4); }
+
+/* 힌트 창 */
+.hint-modal { width: min(680px, 94vw); max-width: none; max-height: 96vh; overflow: auto; padding: 18px 24px 22px; display: flex; flex-direction: column; align-items: center; gap: 12px; }
+.hint-modal .book-pic { height: min(42vh, 440px); min-height: 160px; border-radius: 20px; }
+.hint-line { margin: 0; font-size: 1.5rem; font-weight: 700; text-align: center; line-height: 1.35; }
+.hint-tip { display: flex; align-items: center; justify-content: center; gap: 14px; padding: 8px 18px; border-radius: 18px; background: var(--well, var(--c-yellow)); font-size: 1.3rem; font-weight: 700; }
+.hint-tip .choice-pic { width: 72px; height: 72px; object-fit: contain; }
+:root[data-contrast='high'] :is(.hint-tip, .choice .choice-pic, .great-choice .choice-pic) { background: #fff; color: #000; border-radius: 12px; }

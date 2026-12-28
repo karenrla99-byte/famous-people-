@@ -1,7 +1,7 @@
 import { Pic } from '../Pic'
 import type { CSSProperties, ReactNode } from 'react'
 import { GROUPS } from '../../data/people'
-import { CHECK_MARKS, COLORS, fitSize, STICKER_SLOTS, type SheetRender, type StickerSlot } from '../../lib/sheets'
+import { CHECK_MARKS, COLORS, fitSize, placedStickers, type SheetRender, type SheetSide } from '../../lib/sheets'
 import { stickerById } from './stickers'
 
 /** A4 가로 (96dpi 기준 297×210mm) */
@@ -69,17 +69,19 @@ function sealLines(name: string): string[] {
   return ch.length === 4 ? [ch.slice(0, 2).join(''), ch.slice(2).join('')] : [ch.join('')]
 }
 
-function Stickers({ stickers }: { stickers: Partial<Record<StickerSlot, string>> }) {
+function Stickers({ data, side }: { data: SheetRender; side: SheetSide }) {
   return (
     <>
-      {STICKER_SLOTS.map((slot) => {
-        const st = stickers[slot] ? stickerById(stickers[slot]!) : undefined
-        return st ? (
-          <div key={slot} className={`sp-sticker slot-${slot}`}>
-            {st.svg}
-          </div>
-        ) : null
-      })}
+      {placedStickers(data.decor)
+        .filter((p) => p.side === side)
+        .map((p) => {
+          const st = stickerById(p.id)
+          return st ? (
+            <div key={p.key} className="sp-sticker" style={{ left: p.x - p.size / 2, top: p.y - p.size / 2, width: p.size, height: p.size }}>
+              {st.svg}
+            </div>
+          ) : null
+        })}
     </>
   )
 }
@@ -150,7 +152,7 @@ function Info({ data, stars }: { data: SheetRender; stars?: boolean }) {
   )
 }
 
-function Page({ data, children, className }: { data: SheetRender; children: ReactNode; className: string }) {
+function Page({ data, children, className, side = 'front' }: { data: SheetRender; children: ReactNode; className: string; side?: SheetSide }) {
   const c = COLORS[data.decor.color]
   return (
     <div
@@ -160,7 +162,7 @@ function Page({ data, children, className }: { data: SheetRender; children: Reac
       <div className="sp-frame" style={borderStyle(data.decor.border, c.main)}>
         {children}
       </div>
-      <Stickers stickers={data.decor.stickers} />
+      <Stickers data={data} side={side} />
       <div className="sp-copy">{COPYRIGHT}</div>
     </div>
   )
@@ -249,7 +251,7 @@ export function SheetFront({ data }: { data: SheetRender }) {
 function FoundBack({ data }: { data: SheetRender }) {
   const f = data.found!
   return (
-    <Page data={data} className="sp-found">
+    <Page data={data} className="sp-found" side="back">
       <div className="fd-head">
         <span className="fd-title">🔎 내가 찾은 것</span>
         <span className="fd-name">{data.name}</span>
@@ -302,7 +304,7 @@ export function SheetBack({ data, colorIn = false }: { data: SheetRender; colorI
   if (data.back === 'found' && data.found) return <FoundBack data={data} />
   const src = colorIn && data.lineArtUrl ? data.lineArtUrl : data.artworkUrl
   return (
-    <Page data={data} className="sp-back">
+    <Page data={data} className="sp-back" side="back">
       <div className="bk-art">
         {src ? (
           <img src={src} alt={data.caption ?? `${data.name} 대표 그림`} />

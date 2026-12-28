@@ -4,15 +4,27 @@ import { idbDelete, idbGet, idbKeys, idbPut } from './db'
 export type TemplateId = 'news' | 'magazine' | 'card'
 export type ColorId = 'red' | 'orange' | 'green' | 'blue' | 'purple'
 export type BorderId = 'line' | 'dashed' | 'stars' | 'laurel'
-/** 스티커가 붙는 여백 자리 (글자를 가리지 않는 곳) */
-export type StickerSlot = 'tl' | 'tr' | 'ml' | 'mr' | 'bl' | 'br'
-export const STICKER_SLOTS: StickerSlot[] = ['tl', 'tr', 'ml', 'mr', 'bl', 'br']
+export type SheetSide = 'front' | 'back'
+
+/** 마음대로 놓은 스티커. x·y = 가운데 자리, size = 너비 (모두 A4 쪽 1122×793 기준) */
+export interface PlacedSticker {
+  key: string
+  id: string
+  side: SheetSide
+  x: number
+  y: number
+  size: number
+}
+export const STICKER_MIN = 40
+export const STICKER_MAX = 420
+export const STICKER_LIMIT = 20
 
 export interface SheetDecor {
   template: TemplateId
   color: ColorId
   border: BorderId
-  stickers: Partial<Record<StickerSlot, string>>
+  /** 예전에 저장한 소개서는 자리 이름(tl·tr…)으로 되어 있다 → placedStickers 로 읽는다 */
+  stickers: PlacedSticker[] | Record<string, string>
   /** 분야별 장식 */
   groupDeco: boolean
 }
@@ -21,8 +33,23 @@ export const DEFAULT_DECOR: SheetDecor = {
   template: 'news',
   color: 'blue',
   border: 'line',
-  stickers: {},
+  stickers: [],
   groupDeco: true,
+}
+
+/** 예전 자리 → [x, y, 크기] */
+const OLD_SLOTS: Record<string, [number, number, number]> = {
+  tl: [34, 34, 56], tr: [1088, 34, 56], ml: [24, 396, 44], mr: [1098, 396, 44], bl: [34, 759, 56], br: [1088, 759, 56],
+}
+
+/** 스티커 목록 (예전 자리 방식은 앞·뒷장 모두에 붙어 있었다) */
+export function placedStickers(d: SheetDecor): PlacedSticker[] {
+  if (Array.isArray(d.stickers)) return d.stickers
+  return Object.entries(d.stickers ?? {}).flatMap(([slot, id]) => {
+    const p = OLD_SLOTS[slot]
+    if (!p || !id) return []
+    return (['front', 'back'] as const).map((side) => ({ key: `${slot}-${side}`, id, side, x: p[0], y: p[1], size: p[2] }))
+  })
 }
 
 export const COLORS: Record<ColorId, { name: string; main: string; soft: string }> = {
