@@ -12,7 +12,9 @@ npm run build    # dist/ 에 정적 파일
 npm run preview:html  # preview/ 에 파일 하나로 열리는 미리보기
 ```
 
-Vercel 배포: 이 저장소를 그대로 연결 (Root Directory는 비워 둠, Vite 자동 인식).
+배포 주소: https://shining-people.vercel.app
+
+Vercel `shining-people` 프로젝트에 이 저장소가 연결돼 있다. `claude/dazzling-cerf-g6n7n1` 브랜치에 올리면 배포 주소도 저절로 바뀐다.
 
 ## 진행 상황 (handoff §9 만들 순서)
 
