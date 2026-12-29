@@ -17,7 +17,7 @@ const ART_CAPTION: Record<string, string> = {
   'shin-saimdang': '풀과 벌레 그림',
   'yi-i': '책과 오죽헌',
   'heo-gyun': '홍길동 이야기책',
-  'heo-nanseolheon': '붓과 시집',
+  'heo-nanseolheon': '붓과 종이',
 }
 
 /** 대표 그림 */
